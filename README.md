@@ -37,7 +37,7 @@
 需要 Python 3.10 或更高版本，不需要 API Key、Docker 或任何外部服务。
 
 ```bash
-git clone https://github.com/Tai-lec/enterprise-agentos-final.git
+git clone https://github.com/yuhaotai666-dot/enterprise-agentos-final.git
 cd enterprise-agentos-final
 python -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\Activate.ps1
