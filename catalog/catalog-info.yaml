@@ -11,7 +11,7 @@ spec:
   type: service
   lifecycle: experimental
   owner: agentos-platform-team
-  system: agentos-final
+  system: agent-governance-reference
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -25,7 +25,7 @@ spec:
   type: service
   lifecycle: experimental
   owner: agentos-platform-team
-  system: agentos-final
+  system: agent-governance-reference
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -39,7 +39,7 @@ spec:
   type: service
   lifecycle: experimental
   owner: agentos-platform-team
-  system: agentos-final
+  system: agent-governance-reference
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Group
@@ -52,6 +52,6 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: System
 metadata:
-  name: agentos-final
+  name: agent-governance-reference
 spec:
   owner: agentos-platform-team

@@ -10,7 +10,7 @@ from .benchmark import benchmark
 from .catalog import export_catalog
 
 def main():
-    p=argparse.ArgumentParser(description='Enterprise AgentOS reference implementation')
+    p=argparse.ArgumentParser(description='Governed Agent: a reference implementation of agent governance')
     p.add_argument('command',choices=['submit','approve','work','query','document','analytics','evaluate','benchmark','catalog','trace','registry','release-check'])
     p.add_argument('--db',default='data/agentos.sqlite3'); p.add_argument('--task',default='EXP-001')
     p.add_argument('--employee',default='EMP-001'); p.add_argument('--tenant',default='demo-company'); p.add_argument('--invoice',default='INV-001'); p.add_argument('--amount',type=int,default=800)

@@ -164,7 +164,7 @@
       '<a class="skip-link" href="#main">' + t('跳到正文', 'Skip to content') + '</a>' +
       '<div class="nav-inner">' +
         '<div class="nav-brand"><span class="nav-mark" aria-hidden="true">' + MARK + '</span>' +
-          '<span class="nav-brand-name">AgentOS</span>' +
+          '<span class="nav-brand-name">Governed Agent</span>' +
           '<span class="nav-demo" title="' + t('所有账号和业务数据都是模拟的', 'All accounts and business data are simulated') + '">' + t('演示', 'Demo') + '</span></div>' +
         '<nav class="nav-links" aria-label="' + t('主导航', 'Main navigation') + '">' + links + '</nav>' +
         '<div class="nav-user"><div class="nav-who"><b>' + esc(current.user_id) + '</b>' +

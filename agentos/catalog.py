@@ -7,8 +7,8 @@ def export_catalog(path,registry=None):
     registry=registry if registry is not None else Registry()
     entities=[]
     for agent in registry.agents.values():
-        entities.append({'apiVersion':'backstage.io/v1alpha1','kind':'Component','metadata':{'name':agent.agent_id,'title':agent.title,'annotations':{'agentos.io/tool-count':str(len(agent.allowed_tools)),'agentos.io/policies':','.join(agent.policy_refs)}},'spec':{'type':'service','lifecycle':'experimental','owner':agent.owner,'system':'agentos-final'}})
-    entities += [{'apiVersion':'backstage.io/v1alpha1','kind':'Group','metadata':{'name':'agentos-platform-team'},'spec':{'type':'team','children':[]}}, {'apiVersion':'backstage.io/v1alpha1','kind':'System','metadata':{'name':'agentos-final'},'spec':{'owner':'agentos-platform-team'}}]
+        entities.append({'apiVersion':'backstage.io/v1alpha1','kind':'Component','metadata':{'name':agent.agent_id,'title':agent.title,'annotations':{'agentos.io/tool-count':str(len(agent.allowed_tools)),'agentos.io/policies':','.join(agent.policy_refs)}},'spec':{'type':'service','lifecycle':'experimental','owner':agent.owner,'system':'agent-governance-reference'}})
+    entities += [{'apiVersion':'backstage.io/v1alpha1','kind':'Group','metadata':{'name':'agentos-platform-team'},'spec':{'type':'team','children':[]}}, {'apiVersion':'backstage.io/v1alpha1','kind':'System','metadata':{'name':'agent-governance-reference'},'spec':{'owner':'agentos-platform-team'}}]
     Path(path).parent.mkdir(parents=True,exist_ok=True)
     Path(path).write_text(yaml.safe_dump_all(entities,allow_unicode=True,sort_keys=False,explicit_start=True),encoding='utf8')
     return validate_catalog(path,registry)

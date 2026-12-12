@@ -188,7 +188,7 @@ def parse_intent(text: str, mode: str | None = None) -> IntentResult
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>审批中心 · AgentOS</title>
+  <title>审批中心 · Governed Agent</title>
   <link rel="stylesheet" href="common.css">
 </head>
 <body>

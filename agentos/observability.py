@@ -14,7 +14,7 @@ def setup_otel(mode):
         from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
         exporter=OTLPSpanExporter(endpoint='http://127.0.0.1:4318/v1/traces',timeout=3)
     else: raise ValueError('unknown otel mode')
-    provider=TracerProvider(resource=Resource.create({'service.name':'enterprise-agentos-final'}))
+    provider=TracerProvider(resource=Resource.create({'service.name':'agent-governance-reference'}))
     provider.add_span_processor(SimpleSpanProcessor(exporter))
     return provider,provider.get_tracer('agentos')
 

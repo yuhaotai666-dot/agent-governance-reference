@@ -4,7 +4,7 @@
 
 ## 1. 最短运行路径（不需要 API Key、Docker 或外部服务）
 
-要求 Python 3.10+；实际验证 Python 3.13.5。解压 ZIP，在 VS Code 中打开 `Enterprise-AgentOS-Final` 文件夹，终端定位到包含 `requirements.txt` 的目录。
+要求 Python 3.10+；实际验证 Python 3.13.5。在项目根目录（包含 `requirements.txt` 的目录）打开终端。
 
 ```bash
 python -m venv .venv

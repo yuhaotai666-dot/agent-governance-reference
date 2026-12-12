@@ -14,7 +14,7 @@ import json
 import subprocess
 import sys
 
-REPO = 'yuhaotai666-dot/enterprise-agentos-final'
+REPO = 'yuhaotai666-dot/agent-governance-reference'
 ENDPOINTS = {
     'views': 'traffic/views',                  # 每天的访问次数和独立访客数
     'clones': 'traffic/clones',                # 每天的克隆次数

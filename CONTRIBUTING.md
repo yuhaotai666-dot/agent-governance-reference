@@ -6,8 +6,8 @@ Issues and pull requests are welcome, in Chinese or English.
 ## 本地环境 · Setup
 
 ```bash
-git clone https://github.com/yuhaotai666-dot/enterprise-agentos-final.git
-cd enterprise-agentos-final
+git clone https://github.com/yuhaotai666-dot/agent-governance-reference.git
+cd agent-governance-reference
 python -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\Activate.ps1
 python -m pip install -r requirements-web.txt

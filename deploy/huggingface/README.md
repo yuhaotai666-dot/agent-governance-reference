@@ -1,5 +1,5 @@
 ---
-title: Enterprise AgentOS Demo
+title: Governed Agent Demo
 emoji: ✅
 colorFrom: green
 colorTo: gray
@@ -10,9 +10,9 @@ license: mit
 short_description: Governed AI agent demo - approval, audit, idempotent writes
 ---
 
-# Enterprise AgentOS · 在线演示
+# Governed Agent · 在线演示
 
-这是 [enterprise-agentos-final](https://github.com/yuhaotai666-dot/enterprise-agentos-final) 的在线演示。
+这是 [agent-governance-reference](https://github.com/yuhaotai666-dot/agent-governance-reference) 的在线演示。
 
 - 所有账号和业务数据都是模拟的，演示密码都是 `agentos-demo`。
 - 所有访客共用一份数据，每 30 分钟自动清空一次。

@@ -1,6 +1,6 @@
 # 一条命令跑起来：
-#   docker build -t agentos-demo .
-#   docker run --rm -p 8000:8000 agentos-demo
+#   docker build -t governed-agent .
+#   docker run --rm -p 8000:8000 governed-agent
 # 然后打开 http://127.0.0.1:8000/
 FROM python:3.12-slim
 

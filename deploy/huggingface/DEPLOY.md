@@ -5,11 +5,11 @@
 ## 步骤
 
 1. 登录 https://huggingface.co ，点右上角头像 → New Space。
-2. Space name 填 `enterprise-agentos-demo`，SDK 选 **Docker**，模板选 Blank，可见性选 Public，点 Create Space。
+2. Space name 填 `agent-governance-demo`，SDK 选 **Docker**，模板选 Blank，可见性选 Public，点 Create Space。
 3. 在本项目根目录执行（把 `<你的用户名>` 换成 Hugging Face 用户名）：
 
    ```bash
-   git clone https://huggingface.co/spaces/<你的用户名>/enterprise-agentos-demo hf-space
+   git clone https://huggingface.co/spaces/<你的用户名>/agent-governance-demo hf-space
    cp deploy/huggingface/README.md hf-space/README.md
    cp -R Dockerfile requirements.txt requirements-web.txt agentos web policies hf-space/
    cd hf-space

@@ -1,4 +1,4 @@
-# Enterprise AgentOS
+# Governed Agent
 
 **简体中文** | [English](README.en.md)
 
@@ -21,14 +21,14 @@
 **用 Docker（一条命令）：**
 
 ```bash
-docker build -t agentos-demo . && docker run --rm -p 8000:8000 agentos-demo
+docker build -t governed-agent . && docker run --rm -p 8000:8000 governed-agent
 ```
 
 **或者用 Python 3.10+：**
 
 ```bash
-git clone https://github.com/yuhaotai666-dot/enterprise-agentos-final.git
-cd enterprise-agentos-final
+git clone https://github.com/yuhaotai666-dot/agent-governance-reference.git
+cd agent-governance-reference
 python -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\Activate.ps1
 python -m pip install -r requirements-web.txt

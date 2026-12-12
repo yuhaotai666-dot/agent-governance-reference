@@ -151,7 +151,7 @@ def create_app(db_path=None, worker_interval=None, demo_reset_minutes=None):
             resetter.stop()
             worker.stop()
 
-    app = FastAPI(title='Enterprise AgentOS Web', lifespan=lifespan)
+    app = FastAPI(title='Governed Agent', lifespan=lifespan)
     app.state.system = system
     app.state.worker = worker
     app.state.resetter = resetter
