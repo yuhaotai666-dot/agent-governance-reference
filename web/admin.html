@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>平台管理台 · AgentOS</title>
+  <title data-en="Control Panel · AgentOS">平台管理台 · AgentOS</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="common.css">
   <style>
@@ -18,6 +18,10 @@
     .metric .note { font-size: 12px; color: var(--muted); }
     .bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
     .bar-row { display: grid; grid-template-columns: 6.5em minmax(0, 1fr) 3em; align-items: center; gap: 10px; font-size: 14px; }
+    .bar-row.budget-row { margin-top: 12px; grid-template-columns: 6.5em minmax(0, 1fr) 3.5em; }
+    /* 英文状态名更长（如 Waiting for approval），标签列放宽 */
+    :lang(en) .bar-row { grid-template-columns: 10.5em minmax(0, 1fr) 3em; }
+    :lang(en) .bar-row.budget-row { grid-template-columns: 10.5em minmax(0, 1fr) 3.5em; }
     /* 轨道和填充都是 span，必须设成 block，宽高才会生效 */
     .bar-track { display: block; background: var(--surface-2); border-radius: 999px; height: 8px; overflow: hidden; }
     .bar-fill { display: block; height: 100%; background: var(--accent); border-radius: 999px; min-width: 3px; transition: width .4s var(--ease); }
@@ -55,40 +59,40 @@
   <main class="page">
     <div class="page-head row">
       <div>
-        <h1>平台管理台</h1>
-        <p class="sub">查看全部任务、执行轨迹、后台 Worker，以及已注册的 Agent 和工具。</p>
+        <h1 data-en="Control Panel">平台管理台</h1>
+        <p class="sub" data-en="View all tasks, execution traces, the background worker, and the registered agents and tools.">查看全部任务、执行轨迹、后台 Worker，以及已注册的 Agent 和工具。</p>
       </div>
       <div class="spacer"></div>
       <div class="row refresh-bar">
-        <span class="muted" id="last-updated" aria-live="polite">尚未更新</span>
-        <button class="btn small" type="button" id="refresh-btn">刷新</button>
+        <span class="muted" id="last-updated" aria-live="polite" data-en="Not updated yet">尚未更新</span>
+        <button class="btn small" type="button" id="refresh-btn" data-en="Refresh">刷新</button>
       </div>
     </div>
 
-    <div class="tabs" role="tablist" aria-label="管理台分区">
-      <button class="tab active" type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true">概览</button>
-      <button class="tab" type="button" role="tab" id="tab-tasks" aria-controls="panel-tasks" aria-selected="false" tabindex="-1">任务</button>
-      <button class="tab" type="button" role="tab" id="tab-registry" aria-controls="panel-registry" aria-selected="false" tabindex="-1">Agent 与工具</button>
+    <div class="tabs" role="tablist" aria-label="管理台分区" data-en-aria-label="Control panel sections">
+      <button class="tab active" type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-en="Overview">概览</button>
+      <button class="tab" type="button" role="tab" id="tab-tasks" aria-controls="panel-tasks" aria-selected="false" tabindex="-1" data-en="Tasks">任务</button>
+      <button class="tab" type="button" role="tab" id="tab-registry" aria-controls="panel-registry" aria-selected="false" tabindex="-1" data-en="Agents and tools">Agent 与工具</button>
     </div>
 
     <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" class="stack">
       <div class="card">
-        <div class="card-head"><h2>运行概况</h2></div>
-        <div id="stats-body" aria-live="polite"><p class="empty">正在加载统计数据…</p></div>
+        <div class="card-head"><h2 data-en="Activity">运行概况</h2></div>
+        <div id="stats-body" aria-live="polite"><p class="empty" data-en="Loading stats…">正在加载统计数据…</p></div>
       </div>
       <div class="grid-2">
         <div class="card">
-          <div class="card-head"><h2>各状态任务数</h2></div>
-          <div id="status-bars" aria-live="polite"><p class="empty">正在加载…</p></div>
+          <div class="card-head"><h2 data-en="Tasks by status">各状态任务数</h2></div>
+          <div id="status-bars" aria-live="polite"><p class="empty" data-en="Loading…">正在加载…</p></div>
         </div>
         <div class="card">
           <div class="card-head">
-            <h2>后台 Worker</h2>
+            <h2 data-en="Background worker">后台 Worker</h2>
             <div class="spacer"></div>
-            <button class="btn small primary" type="button" id="run-once-btn">立即执行一次</button>
+            <button class="btn small primary" type="button" id="run-once-btn" data-en="Run once now">立即执行一次</button>
           </div>
-          <p class="hint" style="margin-bottom:12px">Worker 负责把"排队执行"的任务写入财务系统，写入前会再复核一次权限和策略。</p>
-          <div id="worker-body" aria-live="polite"><p class="empty">正在加载 Worker 状态…</p></div>
+          <p class="hint" style="margin-bottom:12px" data-en="The worker writes queued tasks to the finance system. Before each write it checks permissions and policy again.">Worker 负责把"排队执行"的任务写入财务系统，写入前会再复核一次权限和策略。</p>
+          <div id="worker-body" aria-live="polite"><p class="empty" data-en="Loading worker status…">正在加载 Worker 状态…</p></div>
           <div id="run-once-result" aria-live="polite"></div>
         </div>
       </div>
@@ -97,36 +101,36 @@
     <section id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks" class="stack" hidden>
       <div class="card">
         <div class="card-head">
-          <h2>全部任务</h2>
+          <h2 data-en="All tasks">全部任务</h2>
           <span class="muted" id="task-count"></span>
         </div>
         <div class="filters">
           <div class="field">
-            <label for="status-filter">状态</label>
+            <label for="status-filter" data-en="Status">状态</label>
             <select id="status-filter">
-              <option value="">全部状态</option>
+              <option value="" data-en="All statuses">全部状态</option>
             </select>
           </div>
           <div class="field">
-            <label for="text-filter">搜索</label>
-            <input type="text" id="text-filter" placeholder="任务编号、员工编号或发票号" spellcheck="false" autocomplete="off">
+            <label for="text-filter" data-en="Search">搜索</label>
+            <input type="text" id="text-filter" placeholder="任务编号、员工编号或发票号" data-en-placeholder="Task ID, employee ID or invoice ID" spellcheck="false" autocomplete="off">
           </div>
         </div>
-        <div id="tasks-body" aria-live="polite"><p class="empty">正在加载任务…</p></div>
+        <div id="tasks-body" aria-live="polite"><p class="empty" data-en="Loading tasks…">正在加载任务…</p></div>
       </div>
       <div class="card" id="detail-card" hidden>
         <div class="card-head">
-          <h2 id="detail-title" tabindex="-1">任务详情</h2>
+          <h2 id="detail-title" tabindex="-1" data-en="Task details">任务详情</h2>
           <div class="spacer"></div>
-          <button class="btn small ghost" type="button" id="detail-close">收起详情</button>
+          <button class="btn small ghost" type="button" id="detail-close" data-en="Hide details">收起详情</button>
         </div>
         <div id="detail-body" aria-live="polite"></div>
       </div>
     </section>
 
     <section id="panel-registry" role="tabpanel" aria-labelledby="tab-registry" class="stack" hidden>
-      <p class="notice">Agent、工具和权限都写在代码里，服务每次启动时重新加载，所以这里只能查看，不能在线修改。</p>
-      <div id="registry-body" aria-live="polite"><div class="card"><p class="empty">正在加载注册表…</p></div></div>
+      <p class="notice" data-en="Agents, tools and permissions are defined in code and reloaded each time the service starts, so this page is read-only.">Agent、工具和权限都写在代码里，服务每次启动时重新加载，所以这里只能查看，不能在线修改。</p>
+      <div id="registry-body" aria-live="polite"><div class="card"><p class="empty" data-en="Loading the registry…">正在加载注册表…</p></div></div>
     </section>
   </main>
   <script src="common.js"></script>

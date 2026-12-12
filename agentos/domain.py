@@ -11,7 +11,7 @@ class ExpenseRequest(Model):
     employee_id: str = Field(min_length=1)
     tenant_id: str = 'demo-company'
     invoice_id: str = Field(min_length=1)
-    amount: int = Field(strict=True, gt=0)  # 教学：整数人民币元
+    amount: int = Field(strict=True, gt=0)  # 演示：整数人民币元
 
 class Subject(Model):
     user_id: str

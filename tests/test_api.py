@@ -51,6 +51,30 @@ def registry(app):
 
 # ---------- 登录 ----------
 
+def test_demo_reset_is_off_by_default(client):
+    assert client.get('/api/demo').json() == {'reset_minutes': 0, 'last_reset': None}
+
+
+def test_demo_reset_clears_tasks_and_orders(tmp_path):
+    """在线演示模式：清空之后任务和财务记录都没了，同一张发票可以重新报销。"""
+    app = create_app(db_path=str(tmp_path / 'demo.sqlite3'), worker_interval=0, demo_reset_minutes=30)
+    with TestClient(app) as client:
+        assert client.get('/api/demo').json()['reset_minutes'] == 30
+        employee = login(client, 'EMP-001')
+        first = submit(client, employee, 'INV-002', 300)
+        assert first.json()['summary']['status'] == 'queued'
+        run_once(app.state.system.path, app.state.system.registry)
+        assert order_count(app.state.system.path) == 1
+
+        app.state.resetter.reset_now()
+
+        assert order_count(app.state.system.path) == 0
+        assert client.get('/api/tasks', headers=employee).json() == []
+        assert client.get('/api/demo').json()['last_reset'] is not None
+        again = submit(client, employee, 'INV-002', 300)
+        assert again.json()['summary']['status'] == 'queued'
+
+
 def test_login_success_and_me(client):
     response = client.post('/api/login', json={'user_id': 'EMP-001', 'password': 'agentos-demo'})
     assert response.status_code == 200

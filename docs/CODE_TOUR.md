@@ -1,4 +1,4 @@
-# 七天知识与源码阅读地图
+# 源码导读
 
 ## 先理解整体结构
 
@@ -16,15 +16,6 @@ main.py (CLI)
 
 不要从第一行 import 开始逐个文件阅读。先执行一次 submit、approve、work，拿到真实 JSON，再回头看产生对象的函数。
 
-| 天 | 课程 | 最终代码位置 | 动手练习 |
-|---|---|---|---|
-| Day 1 | Python、AgentOS 业务目标 | domain.py, main.py | 把金额改为300、800，观察状态 |
-| Day 2 | Pydantic、LangGraph、状态路由 | domain.py, runtime.prepare | 阅读五个节点，比较 Python/Graph 模式 |
-| Day 3 | LiteLLM、ModelRouter、MCP | model_gateway.py, mcp_server.py, mcp_client.py | 把模型预算设为0，阅读拒绝路径；可选真实 SDK |
-| Day 4 | RAG、LlamaIndex、SQL、OPA、控制平面、幂等 | knowledge.py, data_engine.py, policy.py, policies/expense.rego, control_plane.py, connectors.py | 运行 stale、unauthorized、duplicate 案例 |
-| Day 5 | OTel、Trace、评测、Temporal、可靠执行 | observability.py, evaluation.py, store.py, runtime.py, temporal_* | 关闭进程后恢复原始变更；写入响应丢失实验 |
-| Day 6 | System、Registry、Composition、多场景、Benchmark | system.py, registry.py, benchmark.py | 分别运行报销、制度、预算三种场景 |
-| Day 7 | Backstage、能力目录、上线检查 | catalog.py, catalog/catalog-info.yaml, main.py release-check | 新增能力档案，检查注册与治理；9案例本地门禁 |
 
 ## 从业务需求推导代码
 
@@ -57,7 +48,3 @@ main.py (CLI)
 3. 从 expense-agent 移除 expense.write 工具，验证不能写回。
 4. 为新业务设计 Pydantic 对象和独立 runner，注册到 AgentOSSystem；不要复制公共模块。
 5. 安装真实 LangGraph 后复跑 tests/test_agentos.py；逐项集成 MCP、OPA、Temporal 等。
-
-## 课程覆盖说明
-
-这是课程核心能力的综合代码，而不是对教材全部细节的逐一复制。项目没有复制原教材采购和维修案例源码；改为报销+两个只读场景以便集中理解公共底座。真实 A2A 网络服务、向量检索、生产控制台、真实企业支付、Temporal 死信与补偿未包含。课程中的原始采购、维修等示例仍可在教材 GitHub 找到。开发环境测试不等于生产验收。

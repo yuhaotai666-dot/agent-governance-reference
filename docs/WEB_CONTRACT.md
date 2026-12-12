@@ -1,7 +1,7 @@
 # Web 层契约（API + 前端公共约定）
 
-本文件是后端 API、意图路由、三个前端页面之间的唯一约定。实现与本文件冲突时，以本文件为准。
-所有数据仍是教学夹具；登录是演示用的，不是生产认证。
+本文件是后端 API、意图路由和三个前端页面之间的约定。
+所有数据仍是模拟数据；登录是演示用的，不是生产认证。
 
 ## 0. 总原则
 
@@ -13,18 +13,22 @@
 - 任何失败都要显式报错，不静默回退到 mock。
 - 零构建前端：纯 HTML + 原生 JS，不用 npm、不用 CDN、不引外部字体。
 
-## 1. 文件归属（每个文件只有一个负责人）
+## 1. 文件一览
 
-| 文件 | 负责人 |
+| 文件 | 作用 |
 |---|---|
-| `agentos/api.py`、`agentos/auth.py`、`agentos/worker.py`、`agentos/store.py` 的 `list_tasks`、`tests/test_api.py`、`requirements-web.txt` | backend-api |
-| `agentos/intent.py`、`tests/test_intent.py` | intent-router |
-| `web/approvals.html`、`web/approvals.js` | frontend-approvals |
-| `web/workspace.html`、`web/workspace.js` | frontend-workspace |
-| `web/admin.html`、`web/admin.js` | frontend-admin |
-| `web/index.html`、`web/common.js`、`web/common.css`、本文件 | 已写好，只读，不要改 |
-
-需要改别人的文件时，不要改，在最终报告里写明需要什么。
+| `agentos/api.py` | 全部 HTTP 接口 |
+| `agentos/auth.py` | 演示登录和令牌 |
+| `agentos/worker.py` | 后台 Worker |
+| `agentos/intent.py` | 意图路由 |
+| `agentos/demo.py` | 在线演示模式：定时清空数据 |
+| `agentos/store.py` 的 `list_tasks` | 任务列表查询 |
+| `web/index.html` | 登录页 |
+| `web/workspace.html`、`web/workspace.js` | 员工工作台 |
+| `web/approvals.html`、`web/approvals.js` | 审批中心 |
+| `web/admin.html`、`web/admin.js` | 平台管理台 |
+| `web/common.js`、`web/common.css` | 三个页面共用的脚本和样式 |
+| `tests/test_api.py`、`tests/test_intent.py` | 接口和意图路由的测试 |
 
 ## 2. 运行方式
 
@@ -35,7 +39,8 @@
 ```
 
 - `agentos/api.py` 提供 `create_app(db_path=None, worker_interval=None) -> FastAPI` 和模块级 `app = create_app()`。
-- 环境变量：`AGENTOS_DB`（默认 `data/web.sqlite3`）、`AGENTOS_WORKER_INTERVAL`（秒，默认 `2`，`0` 表示不启动后台 Worker）。
+- 环境变量：`AGENTOS_DB`（默认 `data/web.sqlite3`）、`AGENTOS_WORKER_INTERVAL`（秒，默认 `2`，`0` 表示不启动后台 Worker）、
+  `AGENTOS_DEMO_RESET_MINUTES`（默认 `0`；大于 0 时定时清空数据，只用于公开的在线演示，此时 `GET /api/demo` 返回 `{"reset_minutes", "last_reset"}`）。
 - 静态文件：`web/` 目录挂在 `/`（`html=True`），API 全部在 `/api` 下。API 路由必须先于静态挂载注册。
 - 测试用 `create_app(db_path=临时文件, worker_interval=0)` 和 `fastapi.testclient.TestClient`；
   `tests/test_api.py` 开头用 `pytest.importorskip('fastapi')`，保证不装 Web 依赖时原有测试仍可运行。
@@ -105,7 +110,7 @@
 
 | 方法和路径 | 角色 | 说明 |
 |---|---|---|
-| `GET /api/invoices` | employee | 教学夹具发票列表 `[{"invoice_id","amount"}]`，供表单下拉框用 |
+| `GET /api/invoices` | employee | 模拟数据发票列表 `[{"invoice_id","amount"}]`，供表单下拉框用 |
 | `POST /api/tasks` | employee | 请求 `{"invoice_id": str, "amount": int>0, "request_id"?: str}`。不传 `request_id` 时服务端生成 `EXP-YYYYMMDD-<6位hex>`。内部调用 `AgentOSSystem.run('expense', request=…)`，使用默认 `Options()`。返回 201 + `TaskDetail`。相同 `request_id` 且内容相同时返回原任务（幂等） |
 | `GET /api/tasks?status=<可选>` | 已登录 | 可见范围内的 `[TaskSummary]`，按 `updated_at` 倒序 |
 | `GET /api/tasks/{task_id}` | 已登录 | `TaskDetail` |
@@ -144,7 +149,7 @@
 - **永远不包含员工编号、租户等身份字段**，即使文本里出现"帮 EMP-002 报销"
 - 这个接口只做解析，**不创建任务**
 
-`agentos/intent.py` 对外接口（backend-api 直接调用）：
+`agentos/intent.py` 对外接口（由 `api.py` 直接调用）：
 
 ```python
 class IntentResult(Model): ...            # 字段如上，继承 agentos.domain.Model
@@ -171,7 +176,7 @@ def parse_intent(text: str, mode: str | None = None) -> IntentResult
 - `run_once(path, registry) -> list[dict]`：列出 `queued` 任务，逐个调用 `runtime.work(path, task_id, registry)`。
   单个任务出错不影响其他任务。`work` 返回 `None` 记为 `denied`；返回结果的 `created` 为 True 记 `written`，False 记 `replayed`。
 - 后台线程在 FastAPI lifespan 里启动和停止（daemon 线程 + `threading.Event`），间隔为 `worker_interval` 秒。
-- `store.list_tasks(path, status=None) -> list[TaskRun]`：在 `connect()` 里读全部任务并用 Python 过滤（教学规模）。
+- `store.list_tasks(path, status=None) -> list[TaskRun]`：在 `connect()` 里读全部任务并用 Python 过滤（数据量小）。
 
 ## 5. 前端公共约定
 
@@ -230,4 +235,4 @@ def parse_intent(text: str, mode: str | None = None) -> IntentResult
 - 状态统一用 `statusLabel` 的叫法：已创建、待审批、排队执行、已拒绝、需人工复核、已完成。
 - 按钮写动作本身（"批准""拒绝""提交报销"），不写"确定"。
 - 每个页面都要处理：加载中、空数据、接口报错三种情况。
-- 页面底部不需要重复"教学演示"声明，导航栏里已经有。
+- 页面底部不需要重复"演示"声明，导航栏里已经有。

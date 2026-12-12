@@ -3,18 +3,71 @@
   'use strict';
 
   var KEY = 'agentos.session';
+  var LANG_KEY = 'agentos.lang';
+
+  // ---------- 中英文 ----------
+  // 语言的决定顺序：网址里的 ?lang=en → 上次的选择 → 浏览器语言（中文浏览器用中文，其他用英文）
+  function detectLang() {
+    var fromUrl = null;
+    try { fromUrl = new URLSearchParams(location.search).get('lang'); } catch (e) { /* 老浏览器忽略 */ }
+    if (fromUrl === 'zh' || fromUrl === 'en') {
+      try { localStorage.setItem(LANG_KEY, fromUrl); } catch (e) { /* 存不了也照常使用 */ }
+      return fromUrl;
+    }
+    try {
+      var saved = localStorage.getItem(LANG_KEY);
+      if (saved === 'zh' || saved === 'en') return saved;
+    } catch (e) { /* 读不了就看浏览器语言 */ }
+    return /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
+  }
+  var LANG = detectLang();
+
+  // t('中文', 'English')：按当前语言返回其中一个。
+  // 第三个参数用来填空：t('共 {n} 条', '{n} items', { n: 3 })
+  function t(zh, en, vars) {
+    var text = (LANG === 'en' && en !== undefined && en !== null) ? en : zh;
+    if (vars) {
+      text = text.replace(/\{(\w+)\}/g, function (whole, name) {
+        return Object.prototype.hasOwnProperty.call(vars, name) ? vars[name] : whole;
+      });
+    }
+    return text;
+  }
+  function lang() { return LANG; }
+  function setLang(next) {
+    try { localStorage.setItem(LANG_KEY, next); } catch (e) { /* 存不了就只对这次有效 */ }
+    var url = new URL(location.href);
+    url.searchParams.set('lang', next);
+    location.href = url.toString();
+  }
+  // 页面里写死的文字：HTML 里保留中文，英文写在 data-en 等属性上，英文模式下在这里替换。
+  //   data-en="..."              替换元素的文字
+  //   data-en-html="..."         替换元素的 HTML（只用于元素里还带标签的情况）
+  //   data-en-placeholder / data-en-aria-label / data-en-title   替换对应属性
+  function applyStatic(root) {
+    if (LANG !== 'en') return;
+    root = root || document;
+    root.querySelectorAll('[data-en]').forEach(function (el) { el.textContent = el.getAttribute('data-en'); });
+    root.querySelectorAll('[data-en-html]').forEach(function (el) { el.innerHTML = el.getAttribute('data-en-html'); });
+    [['data-en-placeholder', 'placeholder'], ['data-en-aria-label', 'aria-label'], ['data-en-title', 'title']].forEach(function (pair) {
+      root.querySelectorAll('[' + pair[0] + ']').forEach(function (el) { el.setAttribute(pair[1], el.getAttribute(pair[0])); });
+    });
+  }
+  document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-CN';
+  applyStatic(document);   // 本脚本放在 body 末尾，此时页面上的元素都已就绪
+
   var STATUS = {
-    created: ['已创建', 'muted'],
-    waiting_approval: ['待审批', 'warn'],
-    queued: ['排队执行', 'info'],
-    denied: ['已拒绝', 'danger'],
-    review_required: ['需人工复核', 'warn'],
-    completed: ['已完成', 'ok']
+    created: [t('已创建', 'Created'), 'muted'],
+    waiting_approval: [t('待审批', 'Waiting for approval'), 'warn'],
+    queued: [t('排队执行', 'Queued'), 'info'],
+    denied: [t('已拒绝', 'Denied'), 'danger'],
+    review_required: [t('需人工复核', 'Needs review'), 'warn'],
+    completed: [t('已完成', 'Completed'), 'ok']
   };
   var PAGES = [
-    { id: 'workspace', href: 'workspace.html', label: '员工工作台', roles: ['employee'] },
-    { id: 'approvals', href: 'approvals.html', label: '审批中心', roles: ['manager'] },
-    { id: 'admin', href: 'admin.html', label: '平台管理台', roles: ['admin'] }
+    { id: 'workspace', href: 'workspace.html', label: t('员工工作台', 'Workspace'), roles: ['employee'] },
+    { id: 'approvals', href: 'approvals.html', label: t('审批中心', 'Approvals'), roles: ['manager'] },
+    { id: 'admin', href: 'admin.html', label: t('平台管理台', 'Control Panel'), roles: ['admin'] }
   ];
 
   // 品牌标记：一个对勾，表示"经过核对和批准"
@@ -56,7 +109,7 @@
         body: body === undefined ? undefined : JSON.stringify(body)
       });
     } catch (e) {
-      var offline = new Error('连不上服务器，请确认后端已启动。');
+      var offline = new Error(t('连不上服务器，请确认后端已启动。', 'Cannot reach the server. Check that the backend is running.'));
       offline.status = 0;
       throw offline;
     }
@@ -65,9 +118,9 @@
     if (response.ok) return data;
     var detail = data && data.detail;
     if (Array.isArray(detail)) {
-      detail = detail.map(function (d) { return d.msg || JSON.stringify(d); }).join('；');
+      detail = detail.map(function (d) { return d.msg || JSON.stringify(d); }).join(t('；', '; '));
     }
-    var error = new Error(detail || ('请求失败（' + response.status + '）'));
+    var error = new Error(detail || t('请求失败（{code}）', 'Request failed ({code})', { code: response.status }));
     error.status = response.status;
     if (response.status === 401 && path !== '/login') {
       writeSession(null);
@@ -108,24 +161,36 @@
       return '<a href="' + p.href + '"' + (p.id === active ? ' class="active" aria-current="page"' : '') + '>' + p.label + '</a>';
     }).join('');
     host.innerHTML =
-      '<a class="skip-link" href="#main">跳到正文</a>' +
+      '<a class="skip-link" href="#main">' + t('跳到正文', 'Skip to content') + '</a>' +
       '<div class="nav-inner">' +
         '<div class="nav-brand"><span class="nav-mark" aria-hidden="true">' + MARK + '</span>' +
           '<span class="nav-brand-name">AgentOS</span>' +
-          '<span class="nav-demo" title="所有账号和业务数据都是模拟的">教学演示</span></div>' +
-        '<nav class="nav-links" aria-label="主导航">' + links + '</nav>' +
+          '<span class="nav-demo" title="' + t('所有账号和业务数据都是模拟的', 'All accounts and business data are simulated') + '">' + t('演示', 'Demo') + '</span></div>' +
+        '<nav class="nav-links" aria-label="' + t('主导航', 'Main navigation') + '">' + links + '</nav>' +
         '<div class="nav-user"><div class="nav-who"><b>' + esc(current.user_id) + '</b>' +
           '<span class="nav-tenant">' + esc(current.tenant_id) + '</span></div>' +
-        '<button class="btn small ghost" type="button" id="nav-logout">退出</button></div>' +
+        langButton('nav-lang') +
+        '<button class="btn small ghost" type="button" id="nav-logout">' + t('退出', 'Sign out') + '</button></div>' +
       '</div>';
     document.getElementById('nav-logout').addEventListener('click', logout);
+    bindLangButton('nav-lang');
     // 让"跳到正文"链接有落点
     var main = document.querySelector('main');
     if (main && !main.id) main.id = 'main';
   }
 
+  // 语言切换按钮：按钮上写的是"另一种语言"
+  function langButton(id) {
+    return '<button class="btn small ghost" type="button" id="' + id + '" lang="' + (LANG === 'en' ? 'zh-CN' : 'en') + '"' +
+      ' aria-label="' + t('切换到英文', 'Switch to Chinese') + '">' + (LANG === 'en' ? '中文' : 'EN') + '</button>';
+  }
+  function bindLangButton(id) {
+    var button = document.getElementById(id);
+    if (button) button.addEventListener('click', function () { setLang(LANG === 'en' ? 'zh' : 'en'); });
+  }
+
   function statusLabel(status) {
-    return STATUS[status] ? STATUS[status][0] : String(status || '未知');
+    return STATUS[status] ? STATUS[status][0] : String(status || t('未知', 'Unknown'));
   }
   function statusBadge(status) {
     var kind = STATUS[status] ? STATUS[status][1] : 'muted';
@@ -133,13 +198,13 @@
   }
   function money(n) {
     if (n === null || n === undefined || n === '') return '—';
-    return '¥' + Number(n).toLocaleString('zh-CN');
+    return '¥' + Number(n).toLocaleString(LANG === 'en' ? 'en-GB' : 'zh-CN');
   }
   function time(iso) {
     if (!iso) return '—';
     var d = new Date(iso);
     if (isNaN(d.getTime())) return '—';
-    return d.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    return d.toLocaleString(LANG === 'en' ? 'en-GB' : 'zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
   }
   function toast(message, kind) {
     var host = document.getElementById('toasts');
@@ -160,6 +225,7 @@
   window.AgentOS = {
     api: api, login: login, logout: logout, user: user, requireLogin: requireLogin, homeFor: homeFor,
     renderNav: renderNav, esc: esc, statusLabel: statusLabel, statusBadge: statusBadge,
-    money: money, time: time, toast: toast
+    money: money, time: time, toast: toast,
+    t: t, lang: lang, setLang: setLang, applyStatic: applyStatic, langButton: langButton, bindLangButton: bindLangButton
   };
 })();

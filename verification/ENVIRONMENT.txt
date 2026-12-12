@@ -1,3 +1,0 @@
-Actual verification environment: Python 3.13.5; Pydantic 2.13.5; PyYAML 6.0.3; pytest 9.0.2; opentelemetry-sdk 1.42.1.
-24 tests passed, 4 skipped (LangGraph, MCP, LlamaIndex, Temporal SDK imports not installed). Real OTel Console test passed. OPA HTTP mocked for failure and policy divergence; no live OPA, model endpoint, Temporal service, Collector, Jaeger or Backstage deployment.
-Independent CLI processes: submit waiting_approval -> early worker no write -> approve queued -> simulate response lost after commit (exit 2) -> replay FIN-EXP-001 created=False -> completed. Original patch JSON and digest unchanged; one simulated order; actual budget remaining 1200. 5 real SDK spans on submit, 7/7 case evaluation checks, local release-check 9 cases x3 passed.

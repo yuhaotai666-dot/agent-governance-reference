@@ -11,7 +11,7 @@ class ExpenseWorkflow:
 
     @workflow.signal
     def submit_approval(self, decision: dict):
-        # First decision wins in this teaching example. Actual auth in external service is required.
+        # First decision wins in this example. Actual auth in external service is required.
         if self.approval is None and type(decision.get('approved')) is bool:
             self.approval=decision
 

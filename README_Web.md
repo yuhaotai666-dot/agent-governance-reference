@@ -1,7 +1,7 @@
 # Web 界面使用说明
 
 在原有命令行项目上加的一层：FastAPI 接口、后台 Worker 和三个网页。
-原有模块的行为没有改动，命令行照常可用。所有账号和业务数据仍是教学夹具，登录不是生产级认证。
+原有模块的行为没有改动，命令行照常可用。所有账号和业务数据仍是模拟数据，登录不是生产级认证。
 
 ## 启动
 
@@ -58,6 +58,9 @@ python -m uvicorn agentos.api:app --port 8000
 
 前端是纯 HTML 和原生 JavaScript，不需要 Node 或打包。
 
+界面支持中文和英文。默认跟随浏览器语言，右上角的按钮可以切换，也可以在网址后面加 `?lang=en` 或 `?lang=zh`。
+界面文字写在代码里：JavaScript 用 `AgentOS.t('中文', 'English')`，HTML 用 `data-en` 属性。
+
 ## 设计要点
 
 - **身份只来自登录。** 接口不接受请求里的员工编号或审批人，带了会返回 422。
@@ -84,3 +87,4 @@ python -m uvicorn agentos.api:app --port 8000
 | `AGENTOS_DB` | `data/web.sqlite3` | 数据库文件 |
 | `AGENTOS_WORKER_INTERVAL` | `2` | Worker 轮询间隔（秒），`0` 表示关闭，只能在管理台手动触发 |
 | `AGENTOS_INTENT_MODE` | `rule` | 意图识别方式：`rule` 或 `llm` |
+| `AGENTOS_DEMO_RESET_MINUTES` | `0` | 大于 0 时每隔这么多分钟清空任务和财务记录，只用于公开的在线演示 |

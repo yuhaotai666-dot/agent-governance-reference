@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>员工工作台 · AgentOS</title>
+  <title data-en="Workspace · AgentOS">员工工作台 · AgentOS</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="common.css">
   <style>
@@ -59,28 +59,28 @@
   <header id="nav"></header>
   <main class="page">
     <div class="page-head">
-      <h1>员工工作台</h1>
-      <p class="sub">用一句话告诉助手你想做什么，助手帮你填好表单；确认无误后，由你自己点“提交报销”。</p>
+      <h1 data-en="Workspace">员工工作台</h1>
+      <p class="sub" data-en="Tell the assistant what you need in one sentence, and it fills in the form for you. When everything looks right, you choose “Submit claim” yourself.">用一句话告诉助手你想做什么，助手帮你填好表单；确认无误后，由你自己点“提交报销”。</p>
     </div>
 
     <!-- 助手 -->
     <section class="card stack assist" aria-labelledby="assist-title" style="margin-bottom:16px">
       <div class="card-head" style="margin-bottom:0">
-        <h2 id="assist-title">AI 助手</h2>
-        <span class="hint">助手只帮你填表或查资料，不会替你提交。</span>
+        <h2 id="assist-title" data-en="AI assistant">AI 助手</h2>
+        <span class="hint" data-en="The assistant only fills in the form or looks things up. It never submits for you.">助手只帮你填表或查资料，不会替你提交。</span>
       </div>
       <form id="assist-form" class="stack" style="gap:10px" novalidate>
-        <label for="assist-input" class="hint" style="font-size:13px;font-weight:600;color:var(--text)">用一句话说你想做什么</label>
+        <label for="assist-input" class="hint" style="font-size:13px;font-weight:600;color:var(--text)" data-en="Say what you need in one sentence">用一句话说你想做什么</label>
         <div class="assist-row">
-          <input type="text" id="assist-input" maxlength="500" autocomplete="off" placeholder="例如：报销发票 INV-001，金额 800 元">
-          <button class="btn primary" type="submit" id="assist-send">发送</button>
+          <input type="text" id="assist-input" maxlength="500" autocomplete="off" placeholder="例如：报销发票 INV-001，金额 800 元" data-en-placeholder="For example: Claim invoice INV-001 for ¥800">
+          <button class="btn primary" type="submit" id="assist-send" data-en="Send">发送</button>
         </div>
-        <div class="examples" aria-label="示例">
-          <span class="examples-label">试试：</span>
-          <button class="btn small" type="button" data-example="帮我报销发票 INV-002，金额 300 元">报销 INV-002，300 元</button>
-          <button class="btn small" type="button" data-example="我要报销发票 INV-001">报销 INV-001（没说金额）</button>
-          <button class="btn small" type="button" data-example="报销制度是怎么规定的？">报销制度是怎么规定的？</button>
-          <button class="btn small" type="button" data-example="部门预算还剩多少？">部门预算还剩多少？</button>
+        <div class="examples" aria-label="示例" data-en-aria-label="Examples">
+          <span class="examples-label" data-en="Try:">试试：</span>
+          <button class="btn small" type="button" data-example="帮我报销发票 INV-002，金额 300 元" data-example-en="Claim invoice INV-002 for ¥300" data-en="Claim INV-002, ¥300">报销 INV-002，300 元</button>
+          <button class="btn small" type="button" data-example="我要报销发票 INV-001" data-example-en="I want to claim invoice INV-001" data-en="Claim INV-001 (no amount)">报销 INV-001（没说金额）</button>
+          <button class="btn small" type="button" data-example="报销制度是怎么规定的？" data-example-en="What does the claims policy say?" data-en="What does the claims policy say?">报销制度是怎么规定的？</button>
+          <button class="btn small" type="button" data-example="部门预算还剩多少？" data-example-en="How much is left in the department budget?" data-en="How much budget is left?">部门预算还剩多少？</button>
         </div>
       </form>
       <div id="assist-out" aria-live="polite"></div>
@@ -91,35 +91,35 @@
       <div class="stack">
         <section class="card" aria-labelledby="form-title">
           <div class="card-head">
-            <h2 id="form-title" tabindex="-1">报销申请</h2>
+            <h2 id="form-title" tabindex="-1" data-en="New claim">报销申请</h2>
             <span class="spacer"></span>
             <span class="hint" id="applicant"></span>
           </div>
           <form id="expense-form" class="stack" novalidate>
             <div class="form-grid">
               <div class="field" id="field-invoice">
-                <label for="invoice-select">发票<span class="field-tag" id="tag-invoice"></span></label>
+                <label for="invoice-select"><span data-en="Invoice">发票</span><span class="field-tag" id="tag-invoice"></span></label>
                 <select id="invoice-select" aria-describedby="invoice-hint">
-                  <option value="">正在加载发票…</option>
+                  <option value="" data-en="Loading invoices…">正在加载发票…</option>
                 </select>
-                <input type="text" id="invoice-other" placeholder="手动输入发票编号，如 INV-009" autocomplete="off" spellcheck="false" aria-label="手动输入发票编号" hidden>
+                <input type="text" id="invoice-other" placeholder="手动输入发票编号，如 INV-009" data-en-placeholder="Type the invoice number, e.g. INV-009" autocomplete="off" spellcheck="false" aria-label="手动输入发票编号" data-en-aria-label="Invoice number" hidden>
                 <span class="hint" id="invoice-hint"></span>
               </div>
               <div class="field" id="field-amount">
-                <label for="amount-input">报销金额（元，整数）<span class="field-tag" id="tag-amount"></span></label>
+                <label for="amount-input"><span data-en="Claim amount (whole yuan)">报销金额（元，整数）</span><span class="field-tag" id="tag-amount"></span></label>
                 <input type="text" id="amount-input" inputmode="numeric" autocomplete="off" aria-describedby="amount-hint amount-error">
-                <span class="hint" id="amount-hint">需与发票金额一致。</span>
+                <span class="hint" id="amount-hint" data-en="Must match the invoice amount.">需与发票金额一致。</span>
                 <span class="error-text" id="amount-error" role="alert" hidden></span>
               </div>
             </div>
-            <p class="notice" id="rule-hint">
+            <p class="notice" id="rule-hint" data-en-html="Rules: the invoice must be valid and the claim amount must match the invoice amount. Each invoice can be claimed only once, and the amount cannot be more than the department’s remaining budget. When these are met, claims of <strong>¥500 or less</strong> are approved automatically, and claims <strong>over ¥500</strong> need approval from your department manager.">
               规则：发票必须有效且报销金额与发票金额一致，同一张发票只能报销一次，金额不能超过部门剩余预算；
               满足这些条件时，<strong>500 元及以下</strong>自动放行，<strong>超过 500 元</strong>需要部门经理审批。
             </p>
             <p class="error-text" id="form-error" role="alert" hidden></p>
             <div class="row">
-              <button class="btn primary" type="submit" id="submit-btn">提交报销</button>
-              <button class="btn ghost" type="button" id="reset-btn">清空表单</button>
+              <button class="btn primary" type="submit" id="submit-btn" data-en="Submit claim">提交报销</button>
+              <button class="btn ghost" type="button" id="reset-btn" data-en="Clear form">清空表单</button>
             </div>
           </form>
         </section>
@@ -128,44 +128,44 @@
 
         <section class="card" aria-labelledby="claims-title">
           <div class="card-head">
-            <h2 id="claims-title">我的报销</h2>
+            <h2 id="claims-title" data-en="My claims">我的报销</h2>
             <span class="spacer"></span>
-            <button class="btn small ghost" type="button" id="claims-refresh">刷新</button>
+            <button class="btn small ghost" type="button" id="claims-refresh" data-en="Refresh">刷新</button>
           </div>
-          <div id="claims"><p class="empty">正在加载…</p></div>
+          <div id="claims"><p class="empty" data-en="Loading…">正在加载…</p></div>
         </section>
 
         <section class="card" id="detail" aria-labelledby="detail-title" aria-live="polite" hidden></section>
       </div>
 
       <!-- 副列：制度 / 预算 -->
-      <aside class="card" aria-label="查制度和看预算">
+      <aside class="card" aria-label="查制度和看预算" data-en-aria-label="Policy and budget">
         <div class="tabs" role="tablist">
-          <button class="tab active" type="button" role="tab" id="tab-policy" aria-controls="panel-policy" aria-selected="true">查报销制度</button>
-          <button class="tab" type="button" role="tab" id="tab-budget" aria-controls="panel-budget" aria-selected="false" tabindex="-1">看部门预算</button>
+          <button class="tab active" type="button" role="tab" id="tab-policy" aria-controls="panel-policy" aria-selected="true" data-en="Claims policy">查报销制度</button>
+          <button class="tab" type="button" role="tab" id="tab-budget" aria-controls="panel-budget" aria-selected="false" tabindex="-1" data-en="Department budget">看部门预算</button>
         </div>
         <div id="panel-policy" role="tabpanel" aria-labelledby="tab-policy" class="stack">
           <form id="policy-form" class="stack" style="gap:8px" novalidate>
-            <span style="font-size:13px;font-weight:600">选一个主题查看已批准的制度</span>
+            <span style="font-size:13px;font-weight:600" data-en="Choose a topic to see the approved policy">选一个主题查看已批准的制度</span>
             <div class="examples" id="policy-topics">
-              <button class="btn small" type="button" data-query="expense reimbursement">报销制度</button>
-              <button class="btn small" type="button" data-query="travel reimbursement">差旅报销制度</button>
+              <button class="btn small" type="button" data-query="expense reimbursement" data-en="Claims policy">报销制度</button>
+              <button class="btn small" type="button" data-query="travel reimbursement" data-en="Travel claims policy">差旅报销制度</button>
             </div>
-            <label for="policy-input" class="hint" style="margin-top:6px">或者输入关键词（演示制度库是英文的，例如 travel）</label>
+            <label for="policy-input" class="hint" style="margin-top:6px" data-en="Or search by keyword, for example travel">或者输入关键词（演示制度库是英文的，例如 travel）</label>
             <div class="search-row">
               <input type="text" id="policy-input" autocomplete="off" placeholder="expense reimbursement">
-              <button class="btn" type="submit" id="policy-btn">搜索</button>
+              <button class="btn" type="submit" id="policy-btn" data-en="Search">搜索</button>
             </div>
           </form>
-          <div id="policy-out" aria-live="polite"><p class="empty">点上面的主题，制度条文会显示在这里。</p></div>
+          <div id="policy-out" aria-live="polite"><p class="empty" data-en="Choose a topic above to see the policy text here.">点上面的主题，制度条文会显示在这里。</p></div>
         </div>
         <div id="panel-budget" role="tabpanel" aria-labelledby="tab-budget" class="stack" hidden>
           <div class="row">
-            <span class="hint">本公司部门预算的实时使用情况。</span>
+            <span class="hint" data-en="Live budget usage for your department.">本公司部门预算的实时使用情况。</span>
             <span class="spacer"></span>
-            <button class="btn small ghost" type="button" id="budget-refresh">刷新</button>
+            <button class="btn small ghost" type="button" id="budget-refresh" data-en="Refresh">刷新</button>
           </div>
-          <div id="budget-out" aria-live="polite"><p class="empty">正在加载…</p></div>
+          <div id="budget-out" aria-live="polite"><p class="empty" data-en="Loading…">正在加载…</p></div>
         </div>
       </aside>
     </div>

@@ -211,7 +211,7 @@ python -m agentos.main work --db data/p1.sqlite3 --task EXP-001
 **怎么亲眼看到。** `python -m agentos.main submit --db data/p11.sqlite3 --model-budget 0`，
 任务状态是 `review_required`，原因是 `model budget insufficient`。
 
-**要知道的局限。** 这里的成本是教学用的固定估算值，不是真实账单，也没有做全局的预算预留。
+**要知道的局限。** 这里的成本是固定估算值，不是真实账单，也没有做全局的预算预留。
 
 ---
 
@@ -264,7 +264,7 @@ python -m agentos.main work --db data/p1.sqlite3 --task EXP-001
 
 **怎么亲眼看到。** 测试 `test_concurrent_workers`。
 
-**要知道的局限。** 这是单机教学方案。生产环境需要任务租约（Worker 领取任务时标记占用并设过期时间）、
+**要知道的局限。** 这是单机演示方案。生产环境需要任务租约（Worker 领取任务时标记占用并设过期时间）、
 重试调度和死信队列。项目里的 Temporal 适配代码演示了这个方向，但没有对着真实服务验证过。
 
 ---

@@ -1,6 +1,6 @@
-# Enterprise AgentOS Final · 七天综合毕业项目
+# 命令行使用说明
 
-这是基于七天课程的**新编综合教学项目**，以财务报销为主线，增加制度查询、预算分析两个只读 Agent。参考原教材 `agentos-source-20260910.zip` 的 Domain、Registry、System、FastMCP、LiteLLM、LlamaIndex、OPA、Temporal 和 Backstage 接口设计，以及 Day 5 Mini 4.0 的持久化与评测设计；不是教材官方仓库的替代品。教材原项目：https://github.com/JiayuXu0/AgentOS-Lab 。本项目没有上传 GitHub。
+本项目的命令行入口，以及 LangGraph、MCP、LlamaIndex、LiteLLM、OPA、OpenTelemetry、Temporal、Backstage 等可选框架的接入方法。项目介绍见 [README.md](README.md)，网页界面见 [README_Web.md](README_Web.md)。
 
 ## 1. 最短运行路径（不需要 API Key、Docker 或外部服务）
 
@@ -18,7 +18,7 @@ python -m pytest -q
 python -m agentos.main release-check --samples 3
 ```
 
-`release-check` 执行9种案例、每种3次、共27次，并生成能力目录。它验证本地教学行为，不是生产发布许可。`verification/` 中保存本次实际测试记录。
+`release-check` 执行9种案例、每种3次、共27次，并生成能力目录。它验证本地行为，不是生产发布许可。
 
 ## 2. 一条完整报销链（每个命令都是独立进程）
 
@@ -35,7 +35,7 @@ python -m agentos.main trace --task EXP-001
 python -m agentos.main evaluate --task EXP-001 --case response-lost
 ```
 
-预期：waiting_approval → 未审批，无写回 → queued → 模拟提交成功但响应丢失（退出码2）→ 返回原 FIN-EXP-001，created=false，total_orders=1 → completed。原 patch 内容与摘要不变。attempts=1 统计成功提交的本地写入尝试，不统计幂等返回或回滚中的未提交计数。trace 只读数据库中的历史记录，**不重新运行场景**。审批人 MGR-001 仅是教学身份。
+预期：waiting_approval → 未审批，无写回 → queued → 模拟提交成功但响应丢失（退出码2）→ 返回原 FIN-EXP-001，created=false，total_orders=1 → completed。原 patch 内容与摘要不变。attempts=1 统计成功提交的本地写入尝试，不统计幂等返回或回滚中的未提交计数。trace 只读数据库中的历史记录，**不重新运行场景**。审批人 MGR-001 仅是演示身份。
 
 ```bash
 python -m agentos.main document
@@ -84,11 +84,11 @@ python -m agentos.main benchmark --samples 3
 | policies/expense.rego | OPA Rego 策略 |
 | tests/test_agentos.py | 本地回归及可选 SDK smoke tests |
 
-详见 [七天知识与源码阅读地图](LEARNING_MAP.md)。
+详见 [源码导读](docs/CODE_TOUR.md)。
 
 ## 4. 可选真实框架接入（按需安装，不建议一次启用全部）
 
-以下适配代码是真实 API 调用，不是只打印快照。除 OTel Console 外，本次环境缺少相应 SDK 或服务器，**未进行端到端验证**。依赖为兼容版本范围，非全量锁定环境。优先安装单项。MCP 明确使用 1.x API（与教材一致），不能直接换 v2。任何已选择的适配器失败时不会偷偷回退成 mock；准备阶段失败保存 review_required，OPA 失败保存 deny。为了避免复用已完成任务，使用不同 DB/任务号。
+以下适配代码是真实 API 调用，不是只打印快照。除 OTel Console 外，本次环境缺少相应 SDK 或服务器，**未进行端到端验证**。依赖为兼容版本范围，非全量锁定环境。优先安装单项。MCP 明确使用 1.x API，不能直接换 v2。任何已选择的适配器失败时不会偷偷回退成 mock；准备阶段失败保存 review_required，OPA 失败保存 deny。为了避免复用已完成任务，使用不同 DB/任务号。
 
 ### LangGraph：实际 StateGraph
 
@@ -130,7 +130,7 @@ python -m pip install "litellm>=1,<2"
 python -m agentos.main submit --db data/model.sqlite3 --model litellm
 ```
 
-`--model-budget` 是教学估算美元预算，不是实时账单或强制真实限额。配置 `config/litellm_proxy.yaml` 是另一个可选网关示例，默认 SDK 直连供应商，不会自动使用 Proxy。实际 Proxy 需单独安装相应 extra、设置服务端 master key 并配置 SDK 客户端地址及凭据。
+`--model-budget` 是估算美元预算，不是实时账单或强制真实限额。配置 `config/litellm_proxy.yaml` 是另一个可选网关示例，默认 SDK 直连供应商，不会自动使用 Proxy。实际 Proxy 需单独安装相应 extra、设置服务端 master key 并配置 SDK 客户端地址及凭据。
 
 ### OPA：真实 Rego 策略
 
@@ -191,7 +191,7 @@ Backstage 需要另行部署，在其 Software Catalog 中注册可访问的 YAM
 - 本地身份、发票、制度和财务系统是合成数据；CLI 没有真实认证，查询也没有生产访问控制。不得接入真实报销/支付数据直接运行。
 - SQLite 模拟财务订单和任务状态处于同一个事务内。真实 ERP/财务系统需独立幂等协议、结果核对、可信审批凭证与补偿机制；SHA-256 只能检测摘要不一致，不能抵抗有权同时修改摘要和数据的攻击者。
 - 注册中心默认每个进程重新构建；未部署中心化 Registry/IAM，不会自动跨进程同步管理员修改。运行时会实际检查当前 Registry，而非仅生成目录。
-- 提交准备阶段记录在完成后持久化；并发提交同一任务可能重复进行只读准备/模型调用，最终只能保存一个任务。没有生产级任务租约、自动重试调度或全局预算预留。SQLite 查询也使用 BEGIN IMMEDIATE，单机教学而非高并发方案。
+- 提交准备阶段记录在完成后持久化；并发提交同一任务可能重复进行只读准备/模型调用，最终只能保存一个任务。没有生产级任务租约、自动重试调度或全局预算预留。SQLite 查询也使用 BEGIN IMMEDIATE，单机方案而非高并发方案。
 - 审批绑定了原 patch，写回前复核现有预算、发票、制度及授权。模型输出永不作为授权。外部读工具仍为合成发票。
 - 本地测试验证业务行为，不代表生产安全。未部署真实 ERP、IAM、Backstage、OPA、Temporal、Jaeger、模型代理等。不包含完整 Web 控制台、向量数据库或 A2A 网络服务。
 - 参考 API 文档： https://docs.langchain.com/oss/python/langgraph/overview ; https://docs.litellm.ai/ ; https://py.sdk.modelcontextprotocol.io/v1/ ; https://developers.llamaindex.ai/python/framework/ ; https://docs.temporal.io/develop/python ; https://www.openpolicyagent.org/docs/ ; https://opentelemetry.io/docs/languages/python/ ; https://backstage.io/docs/features/software-catalog/descriptor-format/ 。

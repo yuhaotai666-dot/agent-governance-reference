@@ -7,36 +7,71 @@
   AgentOS.renderNav('admin');
 
   var esc = AgentOS.esc;
+  var t = AgentOS.t;   // t('中文', 'English')：按当前语言取文字
+  var EN = AgentOS.lang() === 'en';
+  var LOCALE = EN ? 'en-GB' : 'zh-CN';
   var REFRESH_MS = 10000;
   var STATUS_ORDER = ['created', 'waiting_approval', 'queued', 'review_required', 'denied', 'completed'];
   var STATUS_KIND = {
     created: 'muted', waiting_approval: 'warn', queued: 'info',
     denied: 'danger', review_required: 'warn', completed: 'ok'
   };
-  var DECISION = { allow: '自动放行', deny: '拒绝', approval_required: '需要审批' };
-  var APPROVAL = { pending: '等待审批', approved: '已批准', rejected: '已驳回' };
+  var DECISION = {
+    allow: t('自动放行', 'Auto-allowed'),
+    deny: t('拒绝', 'Denied'),
+    approval_required: t('需要审批', 'Approval required')
+  };
+  var APPROVAL = {
+    pending: t('等待审批', 'Pending'),
+    approved: t('已批准', 'Approved'),
+    rejected: t('已驳回', 'Rejected')
+  };
   var REASON = {
-    'invoice invalid': '发票无效',
-    'duplicate invoice': '重复发票',
-    'budget exceeded': '超出预算',
-    'missing approved policy evidence': '缺少已批准的制度依据',
-    'manager approval needed': '金额超过 500 元，需要经理审批',
-    'low amount': '金额较小，自动放行',
-    'approval rejected': '经理驳回了审批',
-    'OPA baseline mismatch': 'OPA 策略结果与基线不一致',
-    'OPA unavailable or invalid': 'OPA 策略服务不可用或返回无效'
+    'invoice invalid': t('发票无效', 'Invoice invalid'),
+    'duplicate invoice': t('重复发票', 'Duplicate invoice'),
+    'budget exceeded': t('超出预算', 'Budget exceeded'),
+    'missing approved policy evidence': t('缺少已批准的制度依据', 'Missing approved policy evidence'),
+    'manager approval needed': t('金额超过 500 元，需要经理审批', 'Amount over ¥500 needs manager approval'),
+    'low amount': t('金额较小，自动放行', 'Small amount, auto-allowed'),
+    'approval rejected': t('经理驳回了审批', 'Manager rejected the approval'),
+    'OPA baseline mismatch': t('OPA 策略结果与基线不一致', 'OPA result does not match the baseline'),
+    'OPA unavailable or invalid': t('OPA 策略服务不可用或返回无效', 'OPA policy service unavailable or returned an invalid result')
   };
   // 审计记录里的 decision 既可能是策略决定，也可能是任务状态或步骤结果
   var AUDIT_DECISION = {
-    allow: '自动放行', deny: '拒绝', approval_required: '需要审批',
-    created: '已创建', waiting_approval: '待审批', queued: '排队执行', denied: '已拒绝',
-    review_required: '需人工复核', completed: '已完成',
-    draft: '已起草', approved: '已批准', rejected: '已驳回', written: '已写入',
-    'returned original': '返回原记录', blocked: '已阻断'
+    allow: DECISION.allow, deny: DECISION.deny, approval_required: DECISION.approval_required,
+    created: t('已创建', 'Created'),
+    waiting_approval: t('待审批', 'Waiting for approval'),
+    queued: t('排队执行', 'Queued'),
+    denied: t('已拒绝', 'Denied'),
+    review_required: t('需人工复核', 'Needs review'),
+    completed: t('已完成', 'Completed'),
+    draft: t('已起草', 'Drafted'),
+    approved: t('已批准', 'Approved'),
+    rejected: t('已驳回', 'Rejected'),
+    written: t('已写入', 'Written'),
+    'returned original': t('返回原记录', 'Returned original record'),
+    blocked: t('已阻断', 'Blocked')
   };
-  var POLICY_MODE ={ local: '本地规则', opa: 'OPA 策略服务' };
-  var COST_MODE = { offline: '离线模拟', litellm: '真实模型调用' };
-  var RISK = { low: ['低', 'ok'], medium: ['中', 'warn'], high: ['高', 'danger'] };
+  var POLICY_MODE = {
+    local: t('本地规则', 'Local rules'),
+    opa: t('OPA 策略服务', 'OPA policy service')
+  };
+  var COST_MODE = {
+    offline: t('离线模拟', 'Offline simulation'),
+    litellm: t('真实模型调用', 'Real model call (LiteLLM)')
+  };
+  var RISK = {
+    low: [t('低', 'Low'), 'ok'],
+    medium: [t('中', 'Medium'), 'warn'],
+    high: [t('高', 'High'), 'danger']
+  };
+  // 注册表返回的 Agent 名称是中文；英文模式下给这三个已知名称换成英文，其他的原样显示
+  var AGENT_TITLE_EN = {
+    '财务报销': 'Expense claims',
+    '制度查询': 'Policy lookup',
+    '预算分析': 'Budget analysis'
+  };
 
   var state = {
     tab: 'overview',
@@ -58,12 +93,18 @@
     return Object.prototype.hasOwnProperty.call(map, value) ? map[value] : String(value);
   }
   // 中文说明 + 原始值（原始值以等宽小字附在后面，方便对照日志）
+  // 英文模式下说明本身就是英文，和原始值几乎一样，所以只显示说明，不重复打印
   function labelWithRaw(map, value) {
     if (value === null || value === undefined || value === '') return '<span class="muted">—</span>';
     if (Object.prototype.hasOwnProperty.call(map, value)) {
+      if (EN) return esc(map[value]);
       return esc(map[value]) + ' <span class="mono muted">' + esc(value) + '</span>';
     }
     return '<span class="mono">' + esc(value) + '</span>';
+  }
+  function agentTitle(title) {
+    if (EN && Object.prototype.hasOwnProperty.call(AGENT_TITLE_EN, title)) return AGENT_TITLE_EN[title];
+    return title;
   }
   function mono(value) {
     if (value === null || value === undefined || value === '') return '<span class="muted">—</span>';
@@ -71,10 +112,11 @@
   }
   function num(value) {
     if (value === null || value === undefined || isNaN(Number(value))) return '—';
-    return Number(value).toLocaleString('zh-CN');
+    return Number(value).toLocaleString(LOCALE);
   }
   function errorBox(prefix, err) {
-    return '<p class="notice error" role="alert">' + esc(prefix) + '：' + esc(err && err.message ? err.message : String(err)) + '</p>';
+    var message = err && err.message ? err.message : String(err);
+    return '<p class="notice error" role="alert">' + esc(t('{prefix}：{message}', '{prefix}: {message}', { prefix: prefix, message: message })) + '</p>';
   }
   function emptyBox(text) { return '<p class="empty">' + esc(text) + '</p>'; }
   function kv(pairs) {
@@ -91,7 +133,7 @@
     });
   }
   function nowText() {
-    return new Date().toLocaleTimeString('zh-CN', { hour12: false });
+    return new Date().toLocaleTimeString(LOCALE, { hour12: false });
   }
 
   /* ---------- 标签页 ---------- */
@@ -100,21 +142,21 @@
 
   function selectTab(name, focus) {
     state.tab = name;
-    TABS.forEach(function (t) {
-      var tab = $('tab-' + t);
-      var active = t === name;
+    TABS.forEach(function (key) {
+      var tab = $('tab-' + key);
+      var active = key === name;
       tab.classList.toggle('active', active);
       tab.setAttribute('aria-selected', active ? 'true' : 'false');
       tab.tabIndex = active ? 0 : -1;
-      $('panel-' + t).hidden = !active;
+      $('panel-' + key).hidden = !active;
       if (active && focus) tab.focus();
     });
     if (name === 'registry' && !state.registryLoaded) loadRegistry();
   }
 
-  TABS.forEach(function (t, i) {
-    var tab = $('tab-' + t);
-    tab.addEventListener('click', function () { selectTab(t, false); });
+  TABS.forEach(function (key, i) {
+    var tab = $('tab-' + key);
+    tab.addEventListener('click', function () { selectTab(key, false); });
     tab.addEventListener('keydown', function (e) {
       var next = null;
       if (e.key === 'ArrowRight') next = TABS[(i + 1) % TABS.length];
@@ -134,24 +176,24 @@
     try {
       stats = await AgentOS.api('GET', '/admin/stats');
     } catch (err) {
-      body.innerHTML = errorBox('统计数据加载失败', err);
-      bars.innerHTML = errorBox('加载失败', err);
+      body.innerHTML = errorBox(t('统计数据加载失败', 'Could not load stats'), err);
+      bars.innerHTML = errorBox(t('加载失败', 'Could not load'), err);
       return false;
     }
     var b = stats.budget || {};
     var cost = Number(stats.estimated_model_cost);
     body.innerHTML =
       '<div class="metrics">' +
-        metric('任务总数', num(stats.total_tasks), '所有租户、所有状态') +
-        metric('已写入财务记录', num(stats.total_orders), '财务系统中的记录条数') +
-        metric('已写入金额', AgentOS.money(stats.written_amount), '全部财务记录合计') +
-        metric('模型成本', isNaN(cost) ? '—' : cost.toFixed(4), '估算值，不是真实账单') +
+        metric(t('任务总数', 'Total tasks'), num(stats.total_tasks), t('所有租户、所有状态', 'All tenants, all statuses')) +
+        metric(t('已写入财务记录', 'Finance records written'), num(stats.total_orders), t('财务系统中的记录条数', 'Records in the finance system')) +
+        metric(t('已写入金额', 'Amount written'), AgentOS.money(stats.written_amount), t('全部财务记录合计', 'Sum of all finance records')) +
+        metric(t('模型成本', 'Model cost'), isNaN(cost) ? '—' : cost.toFixed(4), t('估算值，不是真实账单', 'Estimate, not a real bill')) +
       '</div>' +
-      '<h3 class="section-title">demo-company 预算</h3>' +
+      '<h3 class="section-title">' + t('demo-company 预算', 'demo-company budget') + '</h3>' +
       '<div class="metrics">' +
-        metric('预算总额', AgentOS.money(b.budget), '') +
-        metric('已使用', AgentOS.money(b.spent), num(b.count) + ' 笔已写入') +
-        metric('剩余', AgentOS.money(b.remaining), b.remaining < 0 ? '已超出预算' : '') +
+        metric(t('预算总额', 'Total budget'), AgentOS.money(b.budget), '') +
+        metric(t('已使用', 'Spent'), AgentOS.money(b.spent), t('{n} 笔已写入', '{n} written', { n: num(b.count) })) +
+        metric(t('剩余', 'Remaining'), AgentOS.money(b.remaining), b.remaining < 0 ? t('已超出预算', 'Over budget') : '') +
       '</div>' +
       budgetBar(b);
 
@@ -159,14 +201,15 @@
     var keys = sortedStatuses(Object.keys(counts).filter(function (k) { return Number(counts[k]) > 0; }));
     var total = keys.reduce(function (s, k) { return s + Number(counts[k]); }, 0);
     if (!keys.length) {
-      bars.innerHTML = emptyBox('还没有任何任务。员工提交报销后会显示在这里。');
+      bars.innerHTML = emptyBox(t('还没有任何任务。员工提交报销后会显示在这里。', 'No tasks yet. Claims appear here after employees submit them.'));
     } else {
       bars.innerHTML = '<ul class="bars">' + keys.map(function (k) {
         var n = Number(counts[k]);
         var pct = total ? Math.round((n / total) * 1000) / 10 : 0;
+        var barLabel = t('{status} 占 {pct}%', '{status}: {pct}%', { status: AgentOS.statusLabel(k), pct: pct });
         return '<li class="bar-row">' +
           '<span>' + esc(AgentOS.statusLabel(k)) + '</span>' +
-          '<span class="bar-track" role="img" aria-label="' + esc(AgentOS.statusLabel(k) + ' 占 ' + pct + '%') + '">' +
+          '<span class="bar-track" role="img" aria-label="' + esc(barLabel) + '">' +
             '<span class="bar-fill ' + (STATUS_KIND[k] || 'muted') + '" style="width:' + pct + '%"></span></span>' +
           '<span class="num">' + esc(n) + '</span></li>';
       }).join('') + '</ul>';
@@ -184,9 +227,9 @@
     if (!total || isNaN(spent)) return '';
     var pct = Math.max(0, Math.min(100, Math.round((spent / total) * 1000) / 10));
     var kind = pct >= 90 ? 'danger' : pct >= 70 ? 'warn' : 'ok';
-    return '<div class="bar-row" style="margin-top:12px;grid-template-columns:6.5em minmax(0,1fr) 3.5em">' +
-      '<span class="muted">使用比例</span>' +
-      '<span class="bar-track" role="img" aria-label="' + esc('预算已使用 ' + pct + '%') + '">' +
+    return '<div class="bar-row budget-row">' +
+      '<span class="muted">' + t('使用比例', 'Used') + '</span>' +
+      '<span class="bar-track" role="img" aria-label="' + esc(t('预算已使用 {pct}%', '{pct}% of budget used', { pct: pct })) + '">' +
         '<span class="bar-fill ' + kind + '" style="width:' + pct + '%"></span></span>' +
       '<span class="num">' + esc(pct) + '%</span></div>';
   }
@@ -199,55 +242,72 @@
     try {
       w = await AgentOS.api('GET', '/admin/worker');
     } catch (err) {
-      body.innerHTML = errorBox('Worker 状态加载失败', err);
+      body.innerHTML = errorBox(t('Worker 状态加载失败', 'Could not load worker status'), err);
       return false;
     }
     var interval = Number(w.interval);
     var on = !!w.enabled && interval > 0;
     body.innerHTML =
       kv([
-        ['状态', on ? '<span class="badge ok">后台运行中</span>' : '<span class="badge muted">未启用</span>'],
-        ['执行间隔', on ? esc(interval) + ' 秒' : '<span class="muted">—</span>'],
-        ['上次运行', esc(AgentOS.time(w.last_run))],
-        ['已处理任务', esc(num(w.processed))],
-        ['最近错误', w.last_error ? '<span class="error-text mono">' + esc(w.last_error) + '</span>' : '<span class="muted">无</span>']
+        [t('状态', 'Status'), on
+          ? '<span class="badge ok">' + t('后台运行中', 'Running in background') + '</span>'
+          : '<span class="badge muted">' + t('未启用', 'Not enabled') + '</span>'],
+        [t('执行间隔', 'Interval'), on ? esc(t('{n} 秒', '{n} s', { n: interval })) : '<span class="muted">—</span>'],
+        [t('上次运行', 'Last run'), esc(AgentOS.time(w.last_run))],
+        [t('已处理任务', 'Tasks processed'), esc(num(w.processed))],
+        [t('最近错误', 'Last error'), w.last_error
+          ? '<span class="error-text mono">' + esc(w.last_error) + '</span>'
+          : '<span class="muted">' + t('无', 'None') + '</span>']
       ]) +
-      (on ? '' : '<p class="notice warn" style="margin-top:12px">后台 Worker 没有启动（间隔为 0）。"排队执行"的任务不会自动写入，只有点击"立即执行一次"时才会处理。</p>');
+      (on ? '' : '<p class="notice warn" style="margin-top:12px">' + t(
+        '后台 Worker 没有启动（间隔为 0）。"排队执行"的任务不会自动写入，只有点击"立即执行一次"时才会处理。',
+        'The background worker is not running (interval is 0). Queued tasks are not written automatically. They are processed only when you click "Run once now".'
+      ) + '</p>');
     return true;
   }
 
-  var OUTCOME = { written: ['已写入', 'ok'], replayed: ['重复请求·返回原记录', 'info'], denied: ['写入前复核未通过', 'danger'] };
+  var OUTCOME = {
+    written: [t('已写入', 'Written'), 'ok'],
+    replayed: [t('重复请求·返回原记录', 'Duplicate request, returned original record'), 'info'],
+    denied: [t('写入前复核未通过', 'Failed the pre-write check'), 'danger']
+  };
 
   function outcomeBadge(outcome) {
     var o = String(outcome || '');
     if (OUTCOME[o]) return '<span class="badge ' + OUTCOME[o][1] + '">' + esc(OUTCOME[o][0]) + '</span>';
-    if (o.indexOf('error:') === 0) return '<span class="badge danger">出错：' + esc(o.slice(6)) + '</span>';
-    return '<span class="badge muted">' + esc(o || '未知') + '</span>';
+    if (o.indexOf('error:') === 0) {
+      return '<span class="badge danger">' + esc(t('出错：{error}', 'Error: {error}', { error: o.slice(6) })) + '</span>';
+    }
+    return '<span class="badge muted">' + esc(o || t('未知', 'Unknown')) + '</span>';
   }
 
   $('run-once-btn').addEventListener('click', async function () {
     var btn = this;
     var box = $('run-once-result');
     btn.disabled = true;
-    btn.textContent = '正在执行…';
+    btn.textContent = t('正在执行…', 'Running…');
     box.innerHTML = '';
     try {
       var res = await AgentOS.api('POST', '/admin/worker/run-once');
       var results = (res && res.results) || [];
       if (!results.length) {
-        box.innerHTML = '<p class="notice" style="margin-top:12px">没有排队中的任务，本次什么都没做。</p>';
+        box.innerHTML = '<p class="notice" style="margin-top:12px">' + t('没有排队中的任务，本次什么都没做。', 'No queued tasks. Nothing was processed.') + '</p>';
       } else {
-        box.innerHTML = '<h3 class="section-title">本次处理了 ' + esc(results.length) + ' 个任务</h3>' +
+        // 英文要区分单复数
+        var heading = results.length === 1
+          ? t('本次处理了 {n} 个任务', 'Processed {n} task', { n: results.length })
+          : t('本次处理了 {n} 个任务', 'Processed {n} tasks', { n: results.length });
+        box.innerHTML = '<h3 class="section-title">' + esc(heading) + '</h3>' +
           '<ul class="outcomes">' + results.map(function (r) {
             return '<li>' + mono(r.task_id) + ' → ' + outcomeBadge(r.outcome) + '</li>';
           }).join('') + '</ul>';
       }
-      AgentOS.toast('Worker 已执行一次', 'ok');
+      AgentOS.toast(t('Worker 已执行一次', 'Worker ran once'), 'ok');
     } catch (err) {
-      box.innerHTML = errorBox('执行失败', err);
+      box.innerHTML = errorBox(t('执行失败', 'Run failed'), err);
     } finally {
       btn.disabled = false;
-      btn.textContent = '立即执行一次';
+      btn.textContent = t('立即执行一次', 'Run once now');
     }
     refreshAll(true);
   });
@@ -274,7 +334,7 @@
     renderTasks();
     // 选中的任务有变化时刷新详情
     if (state.selectedId && state.tasks) {
-      var cur = state.tasks.filter(function (t) { return t.task_id === state.selectedId; })[0];
+      var cur = state.tasks.filter(function (task) { return task.task_id === state.selectedId; })[0];
       if (cur && cur.updated_at !== state.selectedUpdatedAt) loadDetail(state.selectedId, false);
     }
     return !state.tasksError;
@@ -283,10 +343,10 @@
   function filteredTasks() {
     var status = $('status-filter').value;
     var q = $('text-filter').value.trim().toLowerCase();
-    return (state.tasks || []).filter(function (t) {
-      if (status && t.status !== status) return false;
+    return (state.tasks || []).filter(function (task) {
+      if (status && task.status !== status) return false;
       if (!q) return true;
-      return [t.task_id, t.employee_id, t.invoice_id].some(function (v) {
+      return [task.task_id, task.employee_id, task.invoice_id].some(function (v) {
         return String(v || '').toLowerCase().indexOf(q) !== -1;
       });
     });
@@ -297,14 +357,24 @@
     var count = $('task-count');
     if (!state.tasks) {
       count.textContent = '';
-      body.innerHTML = state.tasksError ? errorBox('任务列表加载失败', state.tasksError) : emptyBox('正在加载任务…');
+      body.innerHTML = state.tasksError
+        ? errorBox(t('任务列表加载失败', 'Could not load tasks'), state.tasksError)
+        : emptyBox(t('正在加载任务…', 'Loading tasks…'));
       return;
     }
     var rows = filteredTasks();
-    count.textContent = '共 ' + state.tasks.length + ' 个' + (rows.length !== state.tasks.length ? '，筛选后 ' + rows.length + ' 个' : '');
-    var stale = state.tasksError ? errorBox('最新数据加载失败，下面是上一次的结果', state.tasksError) : '';
-    if (!state.tasks.length) { body.innerHTML = stale + emptyBox('还没有任何任务。员工提交报销后会显示在这里。'); return; }
-    if (!rows.length) { body.innerHTML = stale + emptyBox('没有符合筛选条件的任务。'); return; }
+    var countVars = { n: state.tasks.length, m: rows.length };
+    count.textContent = rows.length !== state.tasks.length
+      ? t('共 {n} 个，筛选后 {m} 个', '{n} total, {m} shown', countVars)
+      : t('共 {n} 个', '{n} total', countVars);
+    var stale = state.tasksError
+      ? errorBox(t('最新数据加载失败，下面是上一次的结果', 'Showing earlier results. Could not load the latest data'), state.tasksError)
+      : '';
+    if (!state.tasks.length) {
+      body.innerHTML = stale + emptyBox(t('还没有任何任务。员工提交报销后会显示在这里。', 'No tasks yet. Claims appear here after employees submit them.'));
+      return;
+    }
+    if (!rows.length) { body.innerHTML = stale + emptyBox(t('没有符合筛选条件的任务。', 'No tasks match the filters.')); return; }
 
     // 记住焦点和表格横向滚动位置，重绘后恢复
     var active = document.activeElement;
@@ -314,21 +384,31 @@
 
     body.innerHTML = stale +
       '<div class="table-wrap"><table class="table">' +
-      '<caption class="muted" style="text-align:left;padding-bottom:8px;font-size:13px">点击任务编号查看轨迹、审计和检查点。</caption>' +
-      '<thead><tr><th scope="col">任务编号</th><th scope="col">员工</th><th scope="col">租户</th><th scope="col">发票</th>' +
-      '<th scope="col" class="num">金额</th><th scope="col">状态</th><th scope="col">审批人</th><th scope="col">财务记录号</th><th scope="col">更新时间</th></tr></thead>' +
-      '<tbody>' + rows.map(function (t) {
-        var sel = t.task_id === state.selectedId;
-        return '<tr class="clickable' + (sel ? ' selected' : '') + '" data-task-id="' + esc(t.task_id) + '">' +
-          '<td><button type="button" class="row-btn mono" data-task-id="' + esc(t.task_id) + '"' + (sel ? ' aria-current="true"' : '') + '>' + esc(t.task_id) + '</button></td>' +
-          '<td>' + mono(t.employee_id) + '</td>' +
-          '<td>' + mono(t.tenant_id) + '</td>' +
-          '<td>' + mono(t.invoice_id) + '</td>' +
-          '<td class="num">' + esc(AgentOS.money(t.amount)) + '</td>' +
-          '<td>' + AgentOS.statusBadge(t.status) + '</td>' +
-          '<td>' + mono(t.approver) + '</td>' +
-          '<td>' + mono(t.record_id) + '</td>' +
-          '<td>' + esc(AgentOS.time(t.updated_at)) + '</td></tr>';
+      '<caption class="muted" style="text-align:left;padding-bottom:8px;font-size:13px">' +
+        t('点击任务编号查看轨迹、审计和检查点。', 'Select a task ID to see its execution trace, audit log and checkpoints.') + '</caption>' +
+      '<thead><tr>' +
+        '<th scope="col">' + t('任务编号', 'Task ID') + '</th>' +
+        '<th scope="col">' + t('员工', 'Employee') + '</th>' +
+        '<th scope="col">' + t('租户', 'Tenant') + '</th>' +
+        '<th scope="col">' + t('发票', 'Invoice') + '</th>' +
+        '<th scope="col" class="num">' + t('金额', 'Amount') + '</th>' +
+        '<th scope="col">' + t('状态', 'Status') + '</th>' +
+        '<th scope="col">' + t('审批人', 'Approver') + '</th>' +
+        '<th scope="col">' + t('财务记录号', 'Finance record') + '</th>' +
+        '<th scope="col">' + t('更新时间', 'Updated') + '</th>' +
+      '</tr></thead>' +
+      '<tbody>' + rows.map(function (task) {
+        var sel = task.task_id === state.selectedId;
+        return '<tr class="clickable' + (sel ? ' selected' : '') + '" data-task-id="' + esc(task.task_id) + '">' +
+          '<td><button type="button" class="row-btn mono" data-task-id="' + esc(task.task_id) + '"' + (sel ? ' aria-current="true"' : '') + '>' + esc(task.task_id) + '</button></td>' +
+          '<td>' + mono(task.employee_id) + '</td>' +
+          '<td>' + mono(task.tenant_id) + '</td>' +
+          '<td>' + mono(task.invoice_id) + '</td>' +
+          '<td class="num">' + esc(AgentOS.money(task.amount)) + '</td>' +
+          '<td>' + AgentOS.statusBadge(task.status) + '</td>' +
+          '<td>' + mono(task.approver) + '</td>' +
+          '<td>' + mono(task.record_id) + '</td>' +
+          '<td>' + esc(AgentOS.time(task.updated_at)) + '</td></tr>';
       }).join('') + '</tbody></table></div>';
 
     var wrap = body.querySelector('.table-wrap');
@@ -376,9 +456,9 @@
     var body = $('detail-body');
     var rawOpen = !!body.querySelector('details[open]');
     card.hidden = false;
-    $('detail-title').innerHTML = '任务详情 <span class="mono">' + esc(id) + '</span>';
+    $('detail-title').innerHTML = t('任务详情', 'Task details') + ' <span class="mono">' + esc(id) + '</span>';
     if (initial) {
-      body.innerHTML = emptyBox('正在加载任务详情…');
+      body.innerHTML = emptyBox(t('正在加载任务详情…', 'Loading task details…'));
       card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       $('detail-title').focus({ preventScroll: true });
     }
@@ -391,46 +471,55 @@
     var detail = results[0], trace = results[1];
     if (detail.ok && detail.ok.summary) state.selectedUpdatedAt = detail.ok.summary.updated_at;
 
+    var loadFailed = t('加载失败', 'Could not load');
     body.innerHTML =
-      '<h3 class="section-title" style="margin-top:0">概要</h3>' +
-      (detail.err ? errorBox('任务详情加载失败', detail.err) : summaryHtml(detail.ok)) +
-      '<h3 class="section-title">执行轨迹</h3>' +
-      (trace.err ? errorBox('轨迹加载失败', trace.err) : traceHtml(trace.ok.trace || [])) +
+      '<h3 class="section-title" style="margin-top:0">' + t('概要', 'Summary') + '</h3>' +
+      (detail.err ? errorBox(t('任务详情加载失败', 'Could not load task details'), detail.err) : summaryHtml(detail.ok)) +
+      '<h3 class="section-title">' + t('执行轨迹', 'Execution trace') + '</h3>' +
+      (trace.err ? errorBox(t('轨迹加载失败', 'Could not load the execution trace'), trace.err) : traceHtml(trace.ok.trace || [])) +
       '<div class="grid-2" style="margin-top:4px">' +
-        '<div><h3 class="section-title">审计记录</h3>' + (trace.err ? errorBox('加载失败', trace.err) : auditHtml(trace.ok.audit || [])) + '</div>' +
-        '<div><h3 class="section-title">检查点</h3>' + (trace.err ? errorBox('加载失败', trace.err) : checkpointHtml(trace.ok.checkpoints || [])) + '</div>' +
+        '<div><h3 class="section-title">' + t('审计记录', 'Audit log') + '</h3>' +
+          (trace.err ? errorBox(loadFailed, trace.err) : auditHtml(trace.ok.audit || [])) + '</div>' +
+        '<div><h3 class="section-title">' + t('检查点', 'Checkpoints') + '</h3>' +
+          (trace.err ? errorBox(loadFailed, trace.err) : checkpointHtml(trace.ok.checkpoints || [])) + '</div>' +
       '</div>' +
-      (detail.ok ? '<details style="margin-top:18px"' + (rawOpen ? ' open' : '') + '><summary>原始 JSON（排查问题用）</summary><pre class="raw" id="raw-json"></pre></details>' : '');
+      (detail.ok
+        ? '<details style="margin-top:18px"' + (rawOpen ? ' open' : '') + '><summary>' + t('原始 JSON（排查问题用）', 'Raw JSON (for troubleshooting)') + '</summary>' +
+          '<pre class="raw" id="raw-json"></pre></details>'
+        : '');
     var pre = $('raw-json');
     if (pre) pre.textContent = JSON.stringify(detail.ok.task, null, 2);
   }
 
   function summaryHtml(d) {
     var s = d.summary || {};
-    var t = d.task || {};
-    var policy = t.policy || {};
-    var cost = t.cost || null;
+    var task = d.task || {};
+    var policy = task.policy || {};
+    var cost = task.cost || null;
     return kv([
-      ['状态', AgentOS.statusBadge(s.status || t.status)],
-      ['员工 / 租户', mono(s.employee_id) + ' · ' + mono(s.tenant_id)],
-      ['发票 / 金额', mono(s.invoice_id) + ' · ' + esc(AgentOS.money(s.amount))],
-      ['停止原因', s.stop_reason ? labelWithRaw(REASON, s.stop_reason) : '<span class="muted">无（流程未被中止）</span>'],
-      ['策略决定', labelWithRaw(DECISION, s.policy_decision)],
-      ['策略理由', labelWithRaw(REASON, s.policy_reason)],
-      ['策略版本', mono(policy.version)],
-      ['策略引擎', labelWithRaw(POLICY_MODE, t.policy_mode)],
-      ['审批', labelWithRaw(APPROVAL, s.approval_status) + (s.approver ? ' · ' + mono(s.approver) : '')],
-      ['写入尝试次数', esc(num(t.attempts))],
-      ['财务记录号', mono(s.record_id)],
-      ['模型成本', cost
-        ? mono(cost.model_profile) + ' · ' + labelWithRaw(COST_MODE, cost.mode) + ' · ' + esc(Number(cost.estimated_cost).toFixed(4)) + ' <span class="muted">（估算值，不是真实账单）</span>'
-        : '<span class="muted">未调用模型</span>'],
-      ['创建 / 更新', esc(AgentOS.time(s.created_at)) + ' → ' + esc(AgentOS.time(s.updated_at))]
+      [t('状态', 'Status'), AgentOS.statusBadge(s.status || task.status)],
+      [t('员工 / 租户', 'Employee / tenant'), mono(s.employee_id) + ' · ' + mono(s.tenant_id)],
+      [t('发票 / 金额', 'Invoice / amount'), mono(s.invoice_id) + ' · ' + esc(AgentOS.money(s.amount))],
+      [t('停止原因', 'Stop reason'), s.stop_reason
+        ? labelWithRaw(REASON, s.stop_reason)
+        : '<span class="muted">' + t('无（流程未被中止）', 'None (the flow was not stopped)') + '</span>'],
+      [t('策略决定', 'Policy decision'), labelWithRaw(DECISION, s.policy_decision)],
+      [t('策略理由', 'Policy reason'), labelWithRaw(REASON, s.policy_reason)],
+      [t('策略版本', 'Policy version'), mono(policy.version)],
+      [t('策略引擎', 'Policy engine'), labelWithRaw(POLICY_MODE, task.policy_mode)],
+      [t('审批', 'Approval'), labelWithRaw(APPROVAL, s.approval_status) + (s.approver ? ' · ' + mono(s.approver) : '')],
+      [t('写入尝试次数', 'Write attempts'), esc(num(task.attempts))],
+      [t('财务记录号', 'Finance record'), mono(s.record_id)],
+      [t('模型成本', 'Model cost'), cost
+        ? mono(cost.model_profile) + ' · ' + labelWithRaw(COST_MODE, cost.mode) + ' · ' + esc(Number(cost.estimated_cost).toFixed(4)) +
+          ' <span class="muted">' + t('（估算值，不是真实账单）', '(estimate, not a real bill)') + '</span>'
+        : '<span class="muted">' + t('未调用模型', 'No model call') + '</span>'],
+      [t('创建 / 更新', 'Created / updated'), esc(AgentOS.time(s.created_at)) + ' → ' + esc(AgentOS.time(s.updated_at))]
     ]);
   }
 
   function traceHtml(spans) {
-    if (!spans.length) return emptyBox('这个任务还没有执行轨迹。');
+    if (!spans.length) return emptyBox(t('这个任务还没有执行轨迹。', 'This task has no execution trace yet.'));
     var max = 0, total = 0, slowIdx = -1;
     spans.forEach(function (sp, i) {
       var ms = Number(sp.latency_ms) || 0;
@@ -438,22 +527,33 @@
       if (ms > max) { max = ms; slowIdx = i; }
     });
     return '<div class="table-wrap"><table class="table">' +
-      '<caption class="muted" style="text-align:left;padding-bottom:8px;font-size:13px">每一行是一个执行步骤，条形长度按本任务最慢的一步折算，标黄的是最慢一步。</caption>' +
-      '<thead><tr><th scope="col">步骤</th><th scope="col">结果</th><th scope="col" class="num">耗时（毫秒）</th><th scope="col">相对耗时</th></tr></thead><tbody>' +
+      '<caption class="muted" style="text-align:left;padding-bottom:8px;font-size:13px">' + t(
+        '每一行是一个执行步骤，条形长度按本任务最慢的一步折算，标黄的是最慢一步。',
+        'Each row is one step. Bar length is relative to the slowest step in this task, which is shown in yellow.'
+      ) + '</caption>' +
+      '<thead><tr>' +
+        '<th scope="col">' + t('步骤', 'Step') + '</th>' +
+        '<th scope="col">' + t('结果', 'Result') + '</th>' +
+        '<th scope="col" class="num">' + t('耗时（毫秒）', 'Latency (ms)') + '</th>' +
+        '<th scope="col">' + t('相对耗时', 'Relative latency') + '</th>' +
+      '</tr></thead><tbody>' +
       spans.map(function (sp, i) {
         var ms = Number(sp.latency_ms) || 0;
         var pct = max ? Math.max(1, Math.round((ms / max) * 100)) : 0;
         var ok = sp.status === 'ok';
+        var result = ok ? t('成功', 'OK') : sp.status === 'error' ? t('出错', 'Error') : sp.status;
         return '<tr><td>' + mono(sp.node) + '</td>' +
-          '<td><span class="badge ' + (ok ? 'ok' : 'danger') + '">' + esc(ok ? '成功' : sp.status === 'error' ? '出错' : sp.status) + '</span></td>' +
+          '<td><span class="badge ' + (ok ? 'ok' : 'danger') + '">' + esc(result) + '</span></td>' +
           '<td class="num">' + esc(ms.toFixed(3)) + '</td>' +
-          '<td><span class="span-bar' + (i === slowIdx ? ' slowest' : '') + '" role="img" aria-label="' + esc('最慢一步的 ' + pct + '%') + '"><span style="width:' + pct + '%"></span></span></td></tr>';
+          '<td><span class="span-bar' + (i === slowIdx ? ' slowest' : '') + '" role="img" aria-label="' +
+            esc(t('最慢一步的 {pct}%', '{pct}% of the slowest step', { pct: pct })) + '"><span style="width:' + pct + '%"></span></span></td></tr>';
       }).join('') +
-      '</tbody><tfoot><tr><th scope="row" colspan="2">合计</th><td class="num"><strong>' + esc(total.toFixed(3)) + '</strong></td><td></td></tr></tfoot></table></div>';
+      '</tbody><tfoot><tr><th scope="row" colspan="2">' + t('合计', 'Total') + '</th>' +
+        '<td class="num"><strong>' + esc(total.toFixed(3)) + '</strong></td><td></td></tr></tfoot></table></div>';
   }
 
   function auditHtml(events) {
-    if (!events.length) return emptyBox('暂无审计记录。');
+    if (!events.length) return emptyBox(t('暂无审计记录。', 'No audit log yet.'));
     return '<ol class="timeline">' + events.map(function (ev) {
       return '<li><div>' + mono(ev.actor) + ' → ' + mono(ev.action) + ' → ' + labelWithRaw(AUDIT_DECISION, ev.decision) + '</div>' +
         '<div class="hint">' + esc(AgentOS.time(ev.timestamp)) + '</div></li>';
@@ -461,7 +561,7 @@
   }
 
   function checkpointHtml(cps) {
-    if (!cps.length) return emptyBox('暂无检查点。');
+    if (!cps.length) return emptyBox(t('暂无检查点。', 'No checkpoints yet.'));
     return '<ol class="timeline">' + cps.map(function (cp, i) {
       return '<li><span class="muted">' + (i + 1) + '.</span> ' + mono(cp.step) + ' ' + AgentOS.statusBadge(cp.status) + '</li>';
     }).join('') + '</ol>';
@@ -475,8 +575,8 @@
     try {
       reg = await AgentOS.api('GET', '/admin/registry');
     } catch (err) {
-      body.innerHTML = '<div class="card">' + errorBox('注册表加载失败', err) +
-        '<button class="btn small" type="button" id="registry-retry" style="margin-top:12px">重新加载</button></div>';
+      body.innerHTML = '<div class="card">' + errorBox(t('注册表加载失败', 'Could not load the registry'), err) +
+        '<button class="btn small" type="button" id="registry-retry" style="margin-top:12px">' + t('重新加载', 'Reload') + '</button></div>';
       $('registry-retry').addEventListener('click', loadRegistry);
       return;
     }
@@ -489,47 +589,64 @@
     }
 
     var agentsHtml = agents.length
-      ? '<div class="table-wrap"><table class="table"><thead><tr><th scope="col">Agent</th><th scope="col">名称</th><th scope="col">负责团队</th><th scope="col">可用工具</th><th scope="col">关联策略</th></tr></thead><tbody>' +
+      ? '<div class="table-wrap"><table class="table"><thead><tr>' +
+          '<th scope="col">Agent</th>' +
+          '<th scope="col">' + t('名称', 'Name') + '</th>' +
+          '<th scope="col">' + t('负责团队', 'Owner') + '</th>' +
+          '<th scope="col">' + t('可用工具', 'Allowed tools') + '</th>' +
+          '<th scope="col">' + t('关联策略', 'Policies') + '</th>' +
+        '</tr></thead><tbody>' +
         agents.map(function (a) {
-          return '<tr><td>' + mono(a.agent_id) + '</td><td>' + esc(a.title) + '</td><td>' + mono(a.owner) + '</td>' +
+          return '<tr><td>' + mono(a.agent_id) + '</td><td>' + esc(agentTitle(a.title)) + '</td><td>' + mono(a.owner) + '</td>' +
             '<td>' + chips(a.allowed_tools) + '</td><td>' + chips(a.policy_refs) + '</td></tr>';
         }).join('') + '</tbody></table></div>'
-      : emptyBox('没有注册任何 Agent。');
+      : emptyBox(t('没有注册任何 Agent。', 'No agents registered.'));
 
     var toolsHtml = tools.length
-      ? '<div class="table-wrap"><table class="table"><thead><tr><th scope="col">工具</th><th scope="col">需要的角色</th><th scope="col">风险</th><th scope="col">要求幂等</th></tr></thead><tbody>' +
-        tools.map(function (t) {
-          var r = RISK[t.risk];
-          return '<tr><td>' + mono(t.tool_id) + '</td><td>' + chips(t.required_roles) + '</td>' +
-            '<td>' + (r ? '<span class="badge ' + r[1] + '">' + esc(r[0]) + '</span>' : '<span class="badge muted">' + esc(t.risk) + '</span>') + '</td>' +
-            '<td>' + (t.idempotency_required ? '是' : '<span class="muted">否</span>') + '</td></tr>';
+      ? '<div class="table-wrap"><table class="table"><thead><tr>' +
+          '<th scope="col">' + t('工具', 'Tool') + '</th>' +
+          '<th scope="col">' + t('需要的角色', 'Required roles') + '</th>' +
+          '<th scope="col">' + t('风险', 'Risk') + '</th>' +
+          '<th scope="col">' + t('要求幂等', 'Idempotency required') + '</th>' +
+        '</tr></thead><tbody>' +
+        tools.map(function (tool) {
+          var r = RISK[tool.risk];
+          return '<tr><td>' + mono(tool.tool_id) + '</td><td>' + chips(tool.required_roles) + '</td>' +
+            '<td>' + (r ? '<span class="badge ' + r[1] + '">' + esc(r[0]) + '</span>' : '<span class="badge muted">' + esc(tool.risk) + '</span>') + '</td>' +
+            '<td>' + (tool.idempotency_required ? t('是', 'Yes') : '<span class="muted">' + t('否', 'No') + '</span>') + '</td></tr>';
         }).join('') + '</tbody></table></div>'
-      : emptyBox('没有注册任何工具。');
+      : emptyBox(t('没有注册任何工具。', 'No tools registered.'));
 
     var matrixHtml = (agents.length && tools.length)
-      ? '<div class="table-wrap"><table class="table matrix"><thead><tr><th scope="col">Agent \\ 工具</th>' +
-        tools.map(function (t) { return '<th scope="col" class="mono">' + esc(t.tool_id) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      ? '<div class="table-wrap"><table class="table matrix"><thead><tr><th scope="col">' + t('Agent \\ 工具', 'Agent \\ tool') + '</th>' +
+        tools.map(function (tool) { return '<th scope="col" class="mono">' + esc(tool.tool_id) + '</th>'; }).join('') + '</tr></thead><tbody>' +
         agents.map(function (a) {
           var allowed = a.allowed_tools || [];
-          return '<tr><th scope="row" class="mono">' + esc(a.agent_id) + '</th>' + tools.map(function (t) {
-            return allowed.indexOf(t.tool_id) !== -1
-              ? '<td><span class="check" aria-label="可以调用">✓</span></td>'
-              : '<td><span class="muted" aria-label="不可调用">·</span></td>';
+          return '<tr><th scope="row" class="mono">' + esc(a.agent_id) + '</th>' + tools.map(function (tool) {
+            return allowed.indexOf(tool.tool_id) !== -1
+              ? '<td><span class="check" aria-label="' + t('可以调用', 'Allowed') + '">✓</span></td>'
+              : '<td><span class="muted" aria-label="' + t('不可调用', 'Not allowed') + '">·</span></td>';
           }).join('') + '</tr>';
         }).join('') + '</tbody></table></div>'
-      : emptyBox('Agent 或工具为空，无法生成矩阵。');
+      : emptyBox(t('Agent 或工具为空，无法生成矩阵。', 'No agents or no tools, so there is no matrix to show.'));
 
     var scenarioHtml = scenarios.length
       ? '<div class="chips">' + scenarios.map(function (s) { return '<span class="badge mono">' + esc(s) + '</span>'; }).join('') + '</div>'
-      : emptyBox('没有注册任何场景。');
+      : emptyBox(t('没有注册任何场景。', 'No scenarios registered.'));
 
     body.innerHTML =
-      '<div class="card"><div class="card-head"><h2>谁可以调用什么</h2></div>' +
-        '<p class="hint" style="margin-bottom:12px">行是 Agent，列是工具，打勾表示该 Agent 被授权调用这个工具。</p>' + matrixHtml + '</div>' +
-      '<div class="card"><div class="card-head"><h2>Agent</h2><span class="muted">' + agents.length + ' 个</span></div>' + agentsHtml + '</div>' +
-      '<div class="card"><div class="card-head"><h2>工具</h2><span class="muted">' + tools.length + ' 个</span></div>' + toolsHtml + '</div>' +
-      '<div class="card"><div class="card-head"><h2>业务场景</h2></div>' +
-        '<p class="hint" style="margin-bottom:12px">员工请求会按场景名分派给对应的 Agent。</p>' + scenarioHtml + '</div>';
+      '<div class="card"><div class="card-head"><h2>' + t('谁可以调用什么', 'Who can call what') + '</h2></div>' +
+        '<p class="hint" style="margin-bottom:12px">' + t(
+          '行是 Agent，列是工具，打勾表示该 Agent 被授权调用这个工具。',
+          'Rows are agents and columns are tools. A check mark means the agent is allowed to call that tool.'
+        ) + '</p>' + matrixHtml + '</div>' +
+      '<div class="card"><div class="card-head"><h2>' + t('Agent', 'Agents') + '</h2>' +
+        '<span class="muted">' + t('{n} 个', '{n} total', { n: agents.length }) + '</span></div>' + agentsHtml + '</div>' +
+      '<div class="card"><div class="card-head"><h2>' + t('工具', 'Tools') + '</h2>' +
+        '<span class="muted">' + t('{n} 个', '{n} total', { n: tools.length }) + '</span></div>' + toolsHtml + '</div>' +
+      '<div class="card"><div class="card-head"><h2>' + t('业务场景', 'Scenarios') + '</h2></div>' +
+        '<p class="hint" style="margin-bottom:12px">' + t('员工请求会按场景名分派给对应的 Agent。', 'Employee requests are routed to an agent by scenario name.') + '</p>' +
+        scenarioHtml + '</div>';
   }
 
   /* ---------- 刷新 ---------- */
@@ -542,7 +659,9 @@
     try {
       var ok = await Promise.all([loadStats(), loadWorker(), loadTasks()]);
       var allOk = ok.every(Boolean);
-      $('last-updated').textContent = '上次更新 ' + nowText() + (allOk ? '' : '（部分数据加载失败）');
+      $('last-updated').textContent = allOk
+        ? t('上次更新 {time}', 'Updated {time}', { time: nowText() })
+        : t('上次更新 {time}（部分数据加载失败）', 'Updated {time} (some data failed to load)', { time: nowText() });
       if (manual === 'button' && state.registryLoaded) loadRegistry();
     } finally {
       state.refreshing = false;

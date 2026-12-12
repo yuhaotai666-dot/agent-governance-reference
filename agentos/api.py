@@ -22,6 +22,7 @@ from . import runtime
 from .auth import TokenStore, bearer_token, check_password, current_user, require_role, user_for
 from .connectors import INVOICES
 from .data_engine import budget_metric
+from .demo import DemoResetter
 from .domain import ExpenseRequest, Model, Subject
 from .store import connect, list_tasks, order_count, query
 from .system import AgentOSSystem
@@ -119,33 +120,41 @@ def new_request_id():
 
 # ---------- 应用 ----------
 
-def create_app(db_path=None, worker_interval=None):
+def create_app(db_path=None, worker_interval=None, demo_reset_minutes=None):
     """创建 FastAPI 应用。
 
     db_path 默认读环境变量 AGENTOS_DB（再默认 data/web.sqlite3）；
     worker_interval 默认读 AGENTOS_WORKER_INTERVAL（再默认 2 秒），0 表示不启动后台 Worker。
+    demo_reset_minutes 默认读 AGENTOS_DEMO_RESET_MINUTES（再默认 0），大于 0 时定时清空演示数据，
+    只用于公开的在线 Demo。
     每个应用实例只有一个 AgentOSSystem / Registry，接口和 Worker 共用。
     """
     if db_path is None:
         db_path = os.environ.get('AGENTOS_DB', 'data/web.sqlite3')
     if worker_interval is None:
         worker_interval = float(os.environ.get('AGENTOS_WORKER_INTERVAL', '2'))
+    if demo_reset_minutes is None:
+        demo_reset_minutes = float(os.environ.get('AGENTOS_DEMO_RESET_MINUTES', '0'))
 
     system = AgentOSSystem(db_path)
     worker = BackgroundWorker(db_path, system.registry, worker_interval)
+    resetter = DemoResetter(db_path, demo_reset_minutes)
 
     @asynccontextmanager
     async def lifespan(app):
         # 服务启动时开后台线程，关闭时停掉
         worker.start()
+        resetter.start()
         try:
             yield
         finally:
+            resetter.stop()
             worker.stop()
 
     app = FastAPI(title='Enterprise AgentOS Web', lifespan=lifespan)
     app.state.system = system
     app.state.worker = worker
+    app.state.resetter = resetter
     app.state.tokens = TokenStore()
 
     def load_visible(user, task_id):
@@ -155,6 +164,13 @@ def create_app(db_path=None, worker_interval=None):
         if not can_see(user, task):
             raise HTTPException(status_code=404, detail='task not found')
         return task
+
+    # ----- 演示模式 -----
+
+    @app.get('/api/demo')
+    def demo_status():
+        """不需要登录。告诉登录页：演示数据是否会定时清空、多久清一次。"""
+        return resetter.status()
 
     # ----- 4.1 会话 -----
 
@@ -182,7 +198,7 @@ def create_app(db_path=None, worker_interval=None):
 
     @app.get('/api/invoices')
     def invoices(user: Subject = Depends(require_role('employee'))):
-        """教学夹具里的发票列表，给报销表单的下拉框用。"""
+        """模拟的发票列表，给报销表单的下拉框用。"""
         return [{'invoice_id': invoice_id, 'amount': amount} for invoice_id, amount in INVOICES.items()]
 
     @app.post('/api/tasks', status_code=201)

@@ -7,7 +7,7 @@ def route(amount, budget, sensitivity):
         raise ValueError('invalid route settings')
     high=amount>500
     profile='reviewer' if high else 'classifier'
-    estimate=0.02 if high else 0.005 # 教学估算美元，非报价
+    estimate=0.02 if high else 0.005 # 估算美元，非报价
     if budget<estimate: raise PermissionError('model budget insufficient')
     return profile,estimate
 

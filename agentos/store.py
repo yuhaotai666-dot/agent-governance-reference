@@ -43,7 +43,7 @@ def order_count(path):
     with connect(path) as db: return db.execute('SELECT COUNT(*) FROM orders').fetchone()[0]
 
 def list_tasks(path, status=None):
-    """列出全部任务（可按状态过滤）。教学规模很小，所以直接全读出来再用 Python 过滤。"""
+    """列出全部任务（可按状态过滤）。数据量很小，所以直接全读出来再用 Python 过滤。"""
     with connect(path) as db:
         rows = db.execute('SELECT data FROM tasks').fetchall()
     tasks = [TaskRun.model_validate_json(row['data']) for row in rows]

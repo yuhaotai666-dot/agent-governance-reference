@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>审批中心 · AgentOS</title>
+  <title data-en="Approvals · AgentOS">审批中心 · AgentOS</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="common.css">
   <style>
@@ -56,20 +56,20 @@
   <main class="page">
     <div class="page-head row">
       <div>
-        <h1>审批中心</h1>
-        <p class="sub">员工提交的超过 500 元的报销会到这里，由你决定批准还是拒绝。</p>
+        <h1 data-en="Approvals">审批中心</h1>
+        <p class="sub" data-en="Claims over ¥500 that employees submit come here for you to approve or reject.">员工提交的超过 500 元的报销会到这里，由你决定批准还是拒绝。</p>
       </div>
       <span class="spacer"></span>
-      <button class="btn" type="button" id="refresh">刷新</button>
+      <button class="btn" type="button" id="refresh" data-en="Refresh">刷新</button>
     </div>
 
     <div id="last-action" aria-live="polite"></div>
 
     <div class="ap-layout">
-      <section class="card ap-list-card" aria-label="报销列表">
-        <div class="tabs" role="tablist" aria-label="列表切换">
-          <button class="tab active" type="button" role="tab" id="tab-pending" aria-selected="true" aria-controls="list-panel" data-tab="pending">待审批<span class="count" id="pending-count" hidden></span></button>
-          <button class="tab" type="button" role="tab" id="tab-done" aria-selected="false" aria-controls="list-panel" data-tab="done" tabindex="-1">已处理</button>
+      <section class="card ap-list-card" aria-label="报销列表" data-en-aria-label="Claims">
+        <div class="tabs" role="tablist" aria-label="列表切换" data-en-aria-label="Claim lists">
+          <button class="tab active" type="button" role="tab" id="tab-pending" aria-selected="true" aria-controls="list-panel" data-tab="pending"><span data-en="Waiting for approval">待审批</span><span class="count" id="pending-count" hidden></span></button>
+          <button class="tab" type="button" role="tab" id="tab-done" aria-selected="false" aria-controls="list-panel" data-tab="done" tabindex="-1"><span data-en="Decided">已处理</span></button>
         </div>
         <div id="list-panel" role="tabpanel" aria-labelledby="tab-pending">
           <div class="ap-list-tools muted">
@@ -77,12 +77,12 @@
             <span class="spacer"></span>
             <span id="list-updated"></span>
           </div>
-          <div id="list-body" aria-busy="true"><p class="empty">正在加载…</p></div>
+          <div id="list-body" aria-busy="true"><p class="empty" data-en="Loading…">正在加载…</p></div>
         </div>
       </section>
 
-      <section class="card" id="detail" aria-label="报销详情" tabindex="-1">
-        <p class="empty">从左边选一条报销，这里会显示详细情况。</p>
+      <section class="card" id="detail" aria-label="报销详情" data-en-aria-label="Claim details" tabindex="-1">
+        <p class="empty" data-en="Select a claim from the list to see its details here.">从左边选一条报销，这里会显示详细情况。</p>
       </section>
       <p class="ap-sr" id="detail-status" role="status" aria-live="polite"></p>
     </div>
