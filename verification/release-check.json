@@ -1,0 +1,11 @@
+{
+  "local_gate": "pass",
+  "catalog": {
+    "status": "valid",
+    "agent_count": 3,
+    "entities": 5,
+    "note": "local checks, not Backstage server validation or production release approval"
+  },
+  "cases": 9,
+  "production_release": "not evaluated"
+}

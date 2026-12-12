@@ -1,0 +1,57 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: expense-agent
+  title: 财务报销
+  annotations:
+    agentos.io/tool-count: '5'
+    agentos.io/policies: expense-v1
+spec:
+  type: service
+  lifecycle: experimental
+  owner: agentos-platform-team
+  system: agentos-final
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: document-agent
+  title: 制度查询
+  annotations:
+    agentos.io/tool-count: '1'
+    agentos.io/policies: document-access
+spec:
+  type: service
+  lifecycle: experimental
+  owner: agentos-platform-team
+  system: agentos-final
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: analytics-agent
+  title: 预算分析
+  annotations:
+    agentos.io/tool-count: '1'
+    agentos.io/policies: budget-access
+spec:
+  type: service
+  lifecycle: experimental
+  owner: agentos-platform-team
+  system: agentos-final
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: agentos-platform-team
+spec:
+  type: team
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: agentos-final
+spec:
+  owner: agentos-platform-team

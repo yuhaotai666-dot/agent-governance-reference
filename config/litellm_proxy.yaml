@@ -1,0 +1,13 @@
+# Optional LiteLLM Proxy example; set environment variables before starting.
+# Models are chosen by the user/enterprise, not hard-coded credentials.
+model_list:
+  - model_name: expense-classifier
+    litellm_params:
+      model: os.environ/AGENTOS_FAST_MODEL
+      api_key: os.environ/AGENTOS_PROVIDER_API_KEY
+  - model_name: expense-reviewer
+    litellm_params:
+      model: os.environ/AGENTOS_REVIEW_MODEL
+      api_key: os.environ/AGENTOS_PROVIDER_API_KEY
+general_settings:
+  master_key: os.environ/AGENTOS_PROXY_MASTER_KEY
