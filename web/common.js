@@ -200,6 +200,30 @@
     if (n === null || n === undefined || n === '') return '—';
     return '¥' + Number(n).toLocaleString(LANG === 'en' ? 'en-GB' : 'zh-CN');
   }
+  // 仅转换已知格式；其他证据保留原文，交给调用方转义。
+  function evidenceSummary(ref) {
+    var raw = ref.summary;
+    if (typeof raw !== 'string') return raw;
+    var match;
+    if (ref.source === 'invoice.read') {
+      match = /^valid=(True|False); amount=(-?\d+(?:\.\d{1,2})?)$/.exec(raw);
+      if (match && Number.isSafeInteger(Math.trunc(Number(match[2])))) {
+        var valid = match[1] === 'True';
+        return t(valid ? '发票有效，金额 {amount}' : '发票无效，金额 {amount}',
+          valid ? 'Invoice is valid, amount {amount}' : 'Invoice is invalid, amount {amount}',
+          { amount: money(match[2]) });
+      }
+    } else if (ref.source === 'sql.budget') {
+      match = /^remaining=(-?\d+(?:\.\d{1,2})?) CNY; count=(\d+)$/.exec(raw);
+      if (match && Number.isSafeInteger(Math.trunc(Number(match[1])))) {
+        return t('预算还剩 {amount}，已有 {count} 笔写入',
+          match[2] === '1' ? '{amount} of budget left, {count} claim written' :
+            '{amount} of budget left, {count} claims written',
+          { amount: money(match[1]), count: match[2] });
+      }
+    }
+    return raw;
+  }
   function time(iso) {
     if (!iso) return '—';
     var d = new Date(iso);
@@ -225,7 +249,7 @@
   window.AgentOS = {
     api: api, login: login, logout: logout, user: user, requireLogin: requireLogin, homeFor: homeFor,
     renderNav: renderNav, esc: esc, statusLabel: statusLabel, statusBadge: statusBadge,
-    money: money, time: time, toast: toast,
+    money: money, evidenceSummary: evidenceSummary, time: time, toast: toast,
     t: t, lang: lang, setLang: setLang, applyStatic: applyStatic, langButton: langButton, bindLangButton: bindLangButton
   };
 })();

@@ -453,7 +453,7 @@
         return '<li>' +
           '<div class="row"><span class="src">' + esc(label(SOURCE, r.source)) + '</span>' +
             (r.version ? '<span class="badge muted">' + esc(t('版本 {v}', 'Version {v}', { v: r.version })) + '</span>' : '') + '</div>' +
-          '<div class="summary">' + esc(r.summary) + '</div>' +
+          '<div class="summary">' + esc(AgentOS.evidenceSummary(r)) + '</div>' +
           '<div class="uri mono">' + esc(r.uri) + '</div>' +
         '</li>';
       }).join('') + '</ul>';
