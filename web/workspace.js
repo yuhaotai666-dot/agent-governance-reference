@@ -491,7 +491,7 @@
       html += '<ul class="evidence-list">';
       evidence.forEach(function (ref) {
         html += '<li>' + t('<strong>{src}</strong>：{summary}', '<strong>{src}</strong>: {summary}',
-            { src: esc(sourceLabel(ref.source)), summary: esc(ref.summary) }) +
+            { src: esc(sourceLabel(ref.source)), summary: esc(AgentOS.evidenceSummary(ref)) }) +
           '<div class="meta">' + (ref.version ? t('版本 {v} · ', 'Version {v} · ', { v: esc(ref.version) }) : '') +
           '<span class="mono">' + esc(ref.uri) + '</span></div></li>';
       });
@@ -575,7 +575,7 @@
         : t('找到 {n} 条已批准的制度条文：', 'Found {n} approved policy rules:', { n: refs.length });
       var html = '<p class="hint" style="margin-bottom:8px">' + found + '</p>';
       refs.forEach(function (ref) {
-        html += '<blockquote class="citation" style="margin:0"><p>' + esc(ref.summary) + '</p>' +
+        html += '<blockquote class="citation" style="margin:0"><p>' + esc(AgentOS.evidenceSummary(ref)) + '</p>' +
           '<p class="meta">' + esc(sourceLabel(ref.source)) +
           (ref.version ? t(' · 版本 {v}', ' · Version {v}', { v: esc(ref.version) }) : '') +
           ' · <span class="mono">' + esc(ref.uri) + '</span></p></blockquote>';
@@ -624,7 +624,7 @@
         // 每个来源写成"预算（摘要，地址）"，多个来源之间用分号隔开
         var sources = refs.map(function (r) {
           return t('{src}（{summary}，<span class="mono">{uri}</span>）', '{src} ({summary}, <span class="mono">{uri}</span>)',
-            { src: esc(sourceLabel(r.source)), summary: esc(r.summary), uri: esc(r.uri) });
+            { src: esc(sourceLabel(r.source)), summary: esc(AgentOS.evidenceSummary(r)), uri: esc(r.uri) });
         }).join(t('；', '; '));
         html += '<p class="hint" style="margin-top:10px">' + t('数据来源：{list}', 'Source: {list}', { list: sources }) + '</p>';
       }
